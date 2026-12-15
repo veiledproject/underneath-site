@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Checks every page of the built site before it is published.
+
+Build the site with `zola build`, then run from the repository's root,
+with Python 3.9 or later and nothing else:
+
+    python3 checks/check.py [public]
+
+It reads the files of the built site (`public/` unless another folder is
+given) and opens no connection. For each HTML file it checks that:
+
+- the elements are closed in order and no id is used twice;
+- every link to an anchor on the same page names an id that exists;
+- every relative link names a file or folder that exists in the built site;
+- nothing is loaded from another host: no script, style, image, font,
+  frame or icon by URL, no CSS url() or @import outside the page, and no
+  script that fetches anything;
+- the page declares its language and has a title;
+- nothing of a template is left unfilled: no `{{`, `{%` or `{#`.
+
+It exits with status 1 and lists the problems if any check fails.
+"""
+
+import pathlib
+import re
+import sys
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+UNFILLED = re.compile(r"\{[{%#]")
+
+# Elements that have no closing tag, in HTML and in inline SVG.
+VOID = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+    "meta", "source", "track", "wbr",
+    "circle", "ellipse", "line", "path", "polygon", "polyline", "rect",
+    "stop", "use", "mpath", "animate", "animatemotion",
+}
+
+# Attributes through which a browser loads something on its own.
+LOADS = {"src", "srcset", "poster", "data", "background"}
+
+FETCHES = re.compile(r"\b(fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import\s*\()")
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.open = []
+        self.ids = []
+        self.links = []
+        self.loads = []
+        self.problems = []
+        self.lang = False
+        self.title = False
+        self.in_script = False
+        self.in_style = False
+        self.scripts = []
+        self.styles = []
+
+    def handle_starttag(self, tag, attrs):
+        self._element(tag, dict(attrs))
+        if tag not in VOID:
+            self.open.append((tag, self.getpos()))
+
+    def handle_startendtag(self, tag, attrs):
+        self._element(tag, dict(attrs))
+
+    def _element(self, tag, attrs):
+        if tag == "html" and attrs.get("lang"):
+            self.lang = True
+        if tag == "title":
+            self.title = True
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
+        for name in LOADS & attrs.keys():
+            self.loads.append((tag, name, attrs[name] or ""))
+        # A canonical or alternate link names an address; it loads nothing.
+        if tag == "link" and attrs.get("href") and attrs.get("rel") not in ("canonical", "alternate"):
+            self.loads.append((tag, "href", attrs["href"]))
+        if tag == "a" and attrs.get("href") is not None:
+            self.links.append((attrs["href"], self.getpos()))
+        if tag in ("use", "mpath"):
+            ref = attrs.get("href") or attrs.get("xlink:href") or ""
+            self.loads.append((tag, "href", ref))
+        self.in_script = tag == "script"
+        self.in_style = tag == "style"
+        if "style" in attrs:
+            self.styles.append(attrs["style"])
+
+    def handle_endtag(self, tag):
+        if tag in VOID:
+            return
+        self.in_script = self.in_style = False
+        if self.open and self.open[-1][0] == tag:
+            self.open.pop()
+            return
+        line = self.getpos()[0]
+        self.problems.append(f"line {line}: </{tag}> does not close the open <{self.open[-1][0] if self.open else 'nothing'}>")
+
+    def handle_data(self, data):
+        if self.in_script:
+            self.scripts.append(data)
+        elif self.in_style:
+            self.styles.append(data)
+
+
+def external(url):
+    """Whether a URL reaches another host. Data URLs and fragments do not."""
+    url = url.strip()
+    if not url or url.startswith(("#", "data:")):
+        return False
+    parts = urlsplit(url)
+    return bool(parts.scheme or parts.netloc) or url.startswith("//")
+
+
+def check(path):
+    text = path.read_text(encoding="utf-8")
+    page = Page()
+    page.feed(text)
+    page.close()
+    problems = list(page.problems)
+    name = path.relative_to(SITE)
+
+    for tag, pos in page.open:
+        problems.append(f"line {pos[0]}: <{tag}> is never closed")
+    for dup in sorted({i for i in page.ids if page.ids.count(i) > 1}):
+        problems.append(f'id "{dup}" is used more than once')
+    if not page.lang:
+        problems.append("<html> has no lang attribute")
+    if not page.title:
+        problems.append("the page has no <title>")
+
+    for href, pos in page.links:
+        if href.startswith("#"):
+            if href != "#" and href[1:] not in page.ids:
+                problems.append(f"line {pos[0]}: {href} names no id on the page")
+        elif not external(href) and not href.startswith("mailto:"):
+            ref = urlsplit(href).path
+            target = (SITE / ref.lstrip("/") if ref.startswith("/") else path.parent / ref).resolve()
+            if not target.exists():
+                problems.append(f"line {pos[0]}: {href} names no file in the built site")
+
+    for tag, attr, url in page.loads:
+        if external(url):
+            problems.append(f"<{tag} {attr}> loads from another host: {url[:80]}")
+    for css in page.styles:
+        for url in re.findall(r"url\(\s*['\"]?([^'\")]+)", css):
+            if external(url):
+                problems.append(f"CSS url() loads from another host: {url[:80]}")
+        if "@import" in css:
+            problems.append("CSS uses @import")
+    for line_no, line in enumerate(text.splitlines(), 1):
+        if UNFILLED.search(line):
+            problems.append(f"line {line_no}: a template marker is left unfilled")
+    for script in page.scripts:
+        for found in FETCHES.findall(script):
+            problems.append(f"a script fetches with {found.strip()}")
+
+    return [f"{name}: {p}" for p in problems]
+
+
+def main():
+    global SITE
+    SITE = (ROOT / (sys.argv[1] if len(sys.argv) > 1 else "public")).resolve()
+    if not SITE.is_dir():
+        print(f"{SITE} does not exist: run `zola build` first")
+        return 1
+    pages = sorted(SITE.rglob("*.html"))
+    problems = [p for page in pages for p in check(page)]
+    for problem in problems:
+        print(problem)
+    print(f"{len(pages)} pages checked, {len(problems)} problems")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

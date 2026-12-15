@@ -1,0 +1,27 @@
+# Keeps the Pages workflow's actions and the Zola image current. Each
+# action is pinned to a commit hash with its version in a comment, and
+# the Zola image to a digest beside its release tag; Dependabot proposes
+# a new pin as a pull request, to be reviewed before it is merged.
+# It waits a week after a release before proposing it, so a release that
+# is pulled or found to be compromised soon after is never proposed.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: deps
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /.github/zola
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: deps

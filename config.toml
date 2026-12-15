@@ -1,0 +1,13 @@
+# Underneath's website. `zola build` writes it to public/.
+base_url = "https://underneath.dev"
+title = "Underneath"
+compile_sass = false
+build_search_index = false
+generate_feeds = false
+
+[markdown.highlighting]
+# The code samples are coloured at build time, in the page's own palette.
+style = "inline"
+theme = "veiled-night"
+extra_themes = ["themes/veiled-night.json"]
+error_on_missing_language = true

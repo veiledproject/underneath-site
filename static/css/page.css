@@ -1,0 +1,6 @@
+/* With no scroll observer the bar keeps the product name in view. */
+.no-js .topbar.at-top .word { opacity: 1; transform: none; }
+
+/* The relay script replaces the caption halfway through the crossfade. */
+.circuit-caption { transition: opacity .6s ease; }
+.circuit-caption.out { opacity: 0; }

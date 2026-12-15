@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Underneath</title>
+  <rect width="32" height="32" rx="6" fill="#04060b"/>
+  <path fill="#eef4f9" d="M8 16V8L12 5V16ZM20 16V5L24 8V16Z"/>
+  <path fill="#ff5a3c" d="M8 18H11.5V20.5L13.5 23.5H18.5L20.5 20.5V18H24V21L20 27H12L8 21Z"/>
+</svg>

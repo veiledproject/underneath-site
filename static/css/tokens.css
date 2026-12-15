@@ -1,0 +1,221 @@
+/* Shared file kept identical across the family's sites. */
+/* The Veiled Project · 2026-12-15
+   Copy the roles you use and their dependencies. Consoles bundle fonts.
+   Sites set the system stacks in site.css. See README.md for adoption. */
+:root, :host {
+  color-scheme: dark;
+
+  /* Opaque grounds, in order of use rather than brightness. */
+  --night: #04060b;
+  --deep: #070b14;
+  --panel: #0b0f14;
+  --cell: #10161d;
+  --raised: #0f151c;
+  --backdrop: rgb(4 6 11 / 62%);
+  --paper: #ffffff; /* QR backing only */
+
+  /* Grid, dots and seams are decorative. Use edge for a necessary boundary. */
+  --grid: #141b24;
+  --dot: #223141; /* Decorative points on the latency field */
+  --line: rgba(140, 200, 230, .14);
+  --line-strong: rgba(140, 220, 240, .32);
+  --edge: #57738a;
+
+  --frost: #eef4f9;
+  --text: #d9e4ee;
+  --muted: #8a9bb0;
+  --faint: #7d8da1;
+  --glacier: #8ec9f0;
+  --rune: #7b9cb4;
+  --rune-haze: 0 0 20px rgb(120 165 205 / 30%);
+  --ember: #ff5a3c; /* Site signal. Consoles allow a passive mark away from errors only. */
+  --on-bright: var(--night);
+  --focus: var(--glacier);
+
+  /* Product identity and state have different jobs even when they match. */
+  --accent-veiled: var(--glacier);
+  --accent-underneath: var(--glacier);
+  --accent-huldra: #3fe0d0;
+  --accent-vurl: #b9a6ff;
+  --console-primary: var(--accent-huldra); /* Set to the console product's accent. */
+  --ok: var(--accent-huldra);
+  --warn: #f2b53a;
+  --error: #ff5470;
+  --gold: #f3c969; /* Code strings and the website caveat */
+  --site-link: #7fd8ff;
+  --site-panel: rgba(12,18,30,.72);
+  --site-wash: rgba(142,201,240,.06);
+  --code-highlight: #8ec9f00f;
+  --code-ink: #c3cfdb;
+  --code-keyword: #a993ff;
+  --code-number: #ff9a7a;
+  --code-comment: #7b8ca3;
+  --glacier-pressed: #649cc2;
+  --code-add: rgb(142 201 240 / 8%);
+  --code-del: rgb(255 95 82 / 7%);
+  /* Console drawing API. Keep resolved ink values in six-digit hex. */
+  --ground: var(--night);
+  --dim: var(--faint);
+  --accent: var(--console-primary);
+  --accent-2: var(--frost);
+  --amber: var(--warn);
+  --red: var(--error);
+  --plot-out: var(--accent-huldra);
+  --plot-in: var(--text);
+  --plot-stroke: 2px;
+  --plot-dash: 6 4;
+
+  /* Site atmosphere. Keep text on solid ground when contrast is uncertain. */
+  --sky-blue: rgb(52 92 230 / 12%);
+  --sky-violet: rgb(169 139 255 / 16%);
+
+  --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --runic: "Noto Sans Runic", "Segoe UI Historic", "Apple Symbols", "Junicode", serif;
+
+  /* Complete font shorthands. Tracking is separate, in em of the role. */
+  --site-word: 300 clamp(2.875rem, 9vw, 5.75rem)/1 var(--sans);
+  --site-project: 400 clamp(.8125rem, 1.6vw, 1rem)/1.25 var(--sans);
+  --site-title: 300 clamp(2.25rem, 5.6vw, 4.25rem)/1.08 var(--sans);
+  --site-heading: 300 clamp(2rem, 4.4vw, 3.25rem)/1.1 var(--sans);
+  --site-subhead: 400 1.5625rem/1.2 var(--sans);
+  --site-tag: 300 clamp(1.5rem,3.4vw,2.375rem)/1.25 var(--sans);
+  --site-lead: 400 1.125rem/1.65 var(--sans);
+  --family-lead: 300 clamp(24px, 3.2vw, 34px)/1.25 var(--sans);
+  --site-body: 400 1.0625rem/1.65 var(--sans);
+  --site-note: 400 .875rem/1.5 var(--sans);
+  --site-label: 500 .75rem/1.333 var(--mono);
+  --site-code: 400 .875rem/1.75 var(--mono);
+  --site-nav: 500 .6875rem/1 var(--sans);
+  --site-action: 500 .8125rem/1 var(--mono);
+  --site-kicker: 500 .75rem/1 var(--mono);
+  --site-install: 500 1.125rem/1 var(--mono);
+  --track-site-kicker: .38em;
+  --track-site-nav: .24em;
+  --console-word: 500 1.375rem/1.2 var(--sans);
+  --console-title: 500 1.5rem/1.25 var(--sans);
+  --console-heading: 500 1.25rem/1.3 var(--sans);
+  --console-body: 400 .875rem/1.5 var(--sans);
+  --console-name: 500 .8125rem/1.385 var(--sans);
+  --console-label: 400 .6875rem/1.455 var(--mono);
+  --console-small: 400 .625rem/1.6 var(--mono); /* 10px floor. Prefer 11px. */
+  --console-code: 400 .75rem/1.5 var(--mono);
+  --console-value: 400 1.25rem/1.2 var(--mono);
+  --action: 500 .75rem/1.333 var(--mono);
+  --input: 400 .875rem/1.429 var(--mono);
+  --signature: 400 1.25rem/1.25 var(--runic);
+  --signature-word: 400 1.625rem/1 var(--runic);
+  --signature-small: 400 .75rem/1 var(--runic);
+  --gloss: 400 .8125rem/1.3 var(--sans);
+  --track-label: .1em;
+  --track-kicker: .32em;
+  --track-word: .34em;
+  --track-project: .9em;
+  --track-rune: .8em;
+  --track-rune-word: .32em;
+
+  /* Space names give CSS pixels at the default 16px root. */
+  --space-2: .125rem;
+  --space-4: .25rem;
+  --space-8: .5rem;
+  --space-12: .75rem;
+  --space-16: 1rem;
+  --space-18: 1.125rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-28: 1.75rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --space-48: 3rem;
+  --space-56: 3.5rem;
+  --space-64: 4rem;
+  --space-80: 5rem;
+  --space-112: 7rem;
+
+  --directory-width: 880px;
+  --site-width: 1120px;
+  --prose: 65ch;
+  --site-gutter: var(--space-24);
+  --site-gap: var(--space-24);
+  --site-section: 6.875rem;
+  --console-width: 1440px;
+  --console-gutter: var(--space-28);
+  --console-column: var(--space-28);
+  --console-row: var(--space-32);
+  --console-inside: var(--space-12);
+  --console-pad: var(--space-18);
+  --console-wide: 620px;
+  --console-narrow: 340px;
+  --sheet-narrow: 520px;
+  --sheet: 760px;
+  --sheet-wide: 1200px;
+  --spark-height: 96px;
+  --fall-row: 26px; /* Match FALL_ROW in the drawing code */
+  --fall-axis: 18px;
+  --live-width: 11ch;
+  --site-bar: 3.75rem;
+
+  --hairline: 1px;
+  --cut-half-stroke: .95px; /* 1.9px diagonal matches the 1px straight edge */
+  --cut-small: 10px;
+  --cut: 12px;
+  --cut-panel: 14px;
+  --cut-large: 18px;
+  --marker: 6px;
+  --glyph: 18px;
+  --glyph-inline: 16px;
+  --glyph-key: 12px;
+  --glyph-stroke: 1.5;
+  --mark-min: 48px;
+  --favicon-min: 16px;
+  --target: 2.75rem;
+  --control-site: var(--target);
+  --control-console: var(--space-40);
+  --field: var(--control-console);
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  --ease: ease-in-out;
+  --feedback: 150ms;
+  --update: 400ms;
+  --reveal: 900ms;
+  --trace: 1200ms;
+  --drift: 26s;
+}
+
+/* Media queries need literal thresholds. Keep the matching layout rules
+   with the product. These variables only change measures. */
+@media (max-width: 900px) {
+  :root, :host { --site-section: var(--space-80); }
+}
+@media (max-width: 700px) {
+  :root, :host {
+    --site-gap: var(--space-12);
+    --site-gutter: var(--space-16);
+  }
+}
+@media (max-width: 640px) {
+  :root, :host {
+    --console-gutter: var(--space-16);
+    --console-column: var(--space-16);
+    --console-row: var(--space-24);
+    --console-pad: var(--space-16);
+  }
+}
+@media (any-pointer: coarse) {
+  :root, :host {
+    --control-console: var(--target);
+    --field: var(--target);
+    --input: 400 1rem/1.25 var(--mono);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Also stop loops, timers, scrolling and canvas interpolation in the UI. */
+  :root, :host {
+    --feedback: 0s;
+    --update: 0s;
+    --reveal: 0s;
+    --trace: 0s;
+    --drift: 0s;
+  }
+}
