@@ -1,5 +1,0 @@
-{
-  "note": "Stands in for crates.io's record of the crate until its first release. Same shape as https://crates.io/api/v1/crates/underneath, trimmed to what the page reads; the values are those of Underneath's Cargo.toml. Delete this file once the crate is released.",
-  "crate": { "name": "underneath", "max_stable_version": "0.1.0", "newest_version": "0.1.0" },
-  "versions": [ { "num": "0.1.0", "rust_version": "1.92", "yanked": false } ]
-}

@@ -12,7 +12,6 @@ and built with [Zola](https://www.getzola.org/).
 | `templates/404.html` | The page for an address that does not exist. |
 | `content/samples/` | The three code samples shown in the code panel, as Markdown. |
 | `themes/veiled-night.json` | The colours the code samples are highlighted in. |
-| `data/crate.json` | Stands in for crates.io's record of the crate until its first release. |
 | `static/css/site.css`, `static/css/tokens.css`, `static/css/grain.svg` | The styles, design tokens and sky texture shared by the family's sites. |
 | `static/css/page.css` | Styles specific to Underneath, loaded after the shared styles. |
 | `static/js/tabs.js` | Shared keyboard controls for tabs and fades at the edges of scrolling content. |
@@ -31,12 +30,9 @@ and built with [Zola](https://www.getzola.org/).
 - **Versions come from crates.io.** At build time the page reads
   Underneath's record from crates.io: the latest stable release, and the
   oldest Rust that release supports, from its `rust-version`. Underneath's
-  own Cargo.toml is the only place either is written. Until Underneath is on crates.io,
-  `data/crate.json` stands in, and the page says it is unreleased and
-  shows the crates.io and docs.rs buttons dimmed. Delete that file once
-  Underneath is released: from then on a failed read of crates.io fails
-  the build instead of publishing a page that calls the crate unreleased. Below 1.0 it says the
-  interface may still change. Only the build reads crates.io; the page
+  own Cargo.toml is the only place either is written. A failed read of
+  crates.io fails the build. Below 1.0 the page says the interface may
+  still change. Only the build reads crates.io; the page
   itself loads nothing from another host.
 - **Code samples are highlighted at build time**, from
   `content/samples/`. The lines a sample highlights are listed in its
@@ -54,7 +50,7 @@ it compiles against the release it describes.
 You need Zola, at the release named in
 [`.github/zola/Dockerfile`](.github/zola/Dockerfile),
 and Python 3.9 or later. The build reads crates.io, so
-it needs the network; with no network it falls back on `data/crate.json`.
+it needs the network.
 
     zola build
     python3 checks/check.py
