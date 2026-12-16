@@ -50,7 +50,7 @@
 
       <div class="panel one">
         {{ <sample of="node" name="fetch" label="fetch code" /> }}
-        <p class="caption">The <code class="i">Response</code> is Node's own, with HTTP/2 where the server offers it. Code that takes a dispatcher gets <code class="i">new Dispatcher()</code>, for <code class="i">fetch</code> and undici.</p>
+        <p class="caption">The <code class="i">Response</code> is Node's own, with HTTP/2 where the server offers it. Code that takes a dispatcher gets <code class="i">new Dispatcher()</code>. Or call <code class="i">useForDefaults()</code> once, and plain <code class="i">fetch()</code> goes through it too.</p>
       </div>
 
       <div class="panel two">
@@ -127,8 +127,8 @@
     <div class="pillar">
       <span class="rune" aria-hidden="true">ᚾ</span>
       <div class="idx">02</div>
-      <h3>No network permission</h3>
-      <p>It runs under Node's permission model with no network permission at all: <code class="i">node --permission --allow-addons app.js</code>.</p>
+      <h3>Three levels, none forced</h3>
+      <p>Use it by import. Hand it Node's own defaults with one call. Or lock Node's networking at launch, so only the package can connect.</p>
     </div>
     <div class="pillar">
       <span class="rune" aria-hidden="true">ᛏ</span>
@@ -198,22 +198,28 @@
       </dl>
     </div>
     <div class="group cut">
-      <h3><span>05</span>Nothing changed by surprise</h3>
+      <h3><span>05</span>Three levels of protection</h3>
       <dl>
-        <dt>Importing changes nothing</dt>
-        <dd>Node's own networking stays as it was.</dd>
-        <dt>Nothing loaded early</dt>
-        <dd>The client starts on first use.</dd>
-        <dt>No network permission</dt>
-        <dd>Its tests of every interface pass under <code class="i">--permission</code> with no network granted.</dd>
+        <dt>By import</dt>
+        <dd>The default. Importing the package changes nothing in Node.js.</dd>
+        <dt>Node's defaults</dt>
+        <dd><code class="i">useForDefaults()</code> sets Node's own global agents and the dispatcher plain <code class="i">fetch()</code> reads; <code class="i">restoreDefaults()</code> undoes it.</dd>
+        <dt>The lock</dt>
+        <dd><code class="i">node --permission --allow-addons app.js</code>: Node's own network calls fail with <code class="i">ERR_ACCESS_DENIED</code>, and the package's still work.</dd>
+        <dt>Checked in code</dt>
+        <dd><code class="i">isNetworkLocked()</code>, and <code class="i">new Session({ requireLock: true })</code> refuses to start without the lock.</dd>
+        <dt>Moving over</dt>
+        <dd><code class="i">watch()</code> warns of each connection Node.js opens by itself, and changes nothing.</dd>
       </dl>
-      <p class="note"><code class="i">--allow-addons</code> admits every native addon, not this one alone.</p>
+      <p class="note"><code class="i">--allow-addons</code> admits every native addon, not this one alone, and child processes and workers can be given flags of their own.</p>
     </div>
     <div class="group cut">
       <h3><span>06</span>Limits</h3>
       <dl>
-        <dt>Code that bypasses it</dt>
-        <dd>Node's <code class="i">http.request</code> without the package's agent, or Node's <code class="i">fetch</code> without its dispatcher, still uses Node's own networking.</dd>
+        <dt>Before the switch</dt>
+        <dd>Node's <code class="i">http.request</code> without the package's agent, and plain <code class="i">fetch()</code>, use Node's own networking until <code class="i">useForDefaults()</code>.</dd>
+        <dt>The lock's Node.js</dt>
+        <dd>Node.js 25 or later; 22 and 24 have no network permission.</dd>
         <dt>Name lookups</dt>
         <dd>A and AAAA records only; other types fail with <code class="i">ENOTIMP</code>.</dd>
         <dt>Socket options</dt>
@@ -228,7 +234,7 @@
 <section class="wrap block call reveal" id="docs">
   <div class="kicker">Documentation</div>
   <h2>Go under.</h2>
-  <p class="sub">Linux, macOS and Windows. Node.js 22.14 or later. MIT.</p>
+  <p class="sub">Linux, macOS and Windows. Node.js 22.14 or later; the lock, 25 or later. MIT.</p>
   {% include "partials/install.html" %}
   <p class="sub">The guide and the API reference come with the first release. Underneath for Node.js is built on <a href="/rust/">Underneath</a>, the networking library for Rust.</p>
 </section>
