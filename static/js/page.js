@@ -215,6 +215,31 @@ if ("IntersectionObserver" in window) {
 
   var pt = { x: 0, y: 0, z: 0 }, pb = { x: 0, y: 0, z: 0 }, pm = { x: 0, y: 0, z: 0 };
 
+  // Gradients are painted once into small images, which each frame then
+  // stretches into place. A new gradient for every cloud and every strand
+  // of aurora, every frame, is more than some browsers can paint in time.
+  function sprite(w, h, paint) {
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    paint(c.getContext("2d"));
+    return c;
+  }
+  var cloudSprite = sprite(64, 64, function (g) {
+    var r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, "rgba(4,6,11,1)");
+    r.addColorStop(1, "rgba(4,6,11,0)");
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  });
+  function strand(col) {
+    return sprite(1, 64, function (g) {
+      var l = g.createLinearGradient(0, 0, 0, 64);
+      l.addColorStop(0, "rgba(" + col + ",0)");
+      l.addColorStop(0.75, "rgba(" + col + ",0.11)");
+      l.addColorStop(1, "rgba(" + col + ",0)");
+      g.fillStyle = l; g.fillRect(0, 0, 1, 64);
+    });
+  }
+
   // A bank of mist at one depth: soft clouds that drift across the fjord
   // and thicken and thin with the noise.
   function mist(z, d, t) {
@@ -227,18 +252,34 @@ if ("IntersectionObserver" in window) {
       if (dense < 0.35) continue;
       if (!project(mx, 2.2 + dense * 2, z, pm)) continue;
       var rad = (26 + dense * 22) * F / d;
-      var cloud = ctx.createRadialGradient(pm.x, pm.y, 0, pm.x, pm.y, rad);
-      var a = (dense - 0.35) * 0.3 * depth;
-      cloud.addColorStop(0, "rgba(4,6,11," + a.toFixed(3) + ")");
-      cloud.addColorStop(1, "rgba(4,6,11,0)");
-      ctx.fillStyle = cloud;
-      ctx.save(); ctx.translate(pm.x, pm.y); ctx.scale(2.6, 0.55); ctx.translate(-pm.x, -pm.y);
-      ctx.fillRect(pm.x - rad, pm.y - rad, rad * 2, rad * 2);
-      ctx.restore();
+      ctx.globalAlpha = (dense - 0.35) * 0.3 * depth;
+      ctx.drawImage(cloudSprite, pm.x - rad * 2.6, pm.y - rad * 0.55, rad * 5.2, rad * 1.1);
     }
+    ctx.globalAlpha = 1;
   }
+  var curtains = [
+    { z: 150, y: 46, len: 26, img: strand("80,120,255"), amp: 7, sp: 0.00018, off: 0 },
+    { z: 175, y: 52, len: 30, img: strand("150,110,255"), amp: 9, sp: 0.00013, off: 2.1 },
+    { z: 130, y: 40, len: 16, img: strand("255,96,64"), amp: 5, sp: 0.00022, off: 4.2 }
+  ];
   var ROWS = 84, STEP = 2.2, X0 = -78, X1 = 78, DX = 1.7;
   var far = ROWS * STEP;
+
+  // The terrain is a fixed grid in the world, so each height is computed
+  // once, when its row comes into view, and dropped once the camera has
+  // passed it. Recomputing the noise for every point of every frame costs
+  // far more than a frame has, in some browsers.
+  var heights = new Map();
+  function gridHeight(ix, iz) {
+    var row = heights.get(iz);
+    if (!row) { row = new Map(); heights.set(iz, row); }
+    var h = row.get(ix);
+    if (h === undefined) { h = height(ix * DX, iz * STEP); row.set(ix, h); }
+    return h;
+  }
+  function forget(before) {
+    heights.forEach(function (row, iz) { if (iz < before) heights.delete(iz); });
+  }
 
   function frame(t) {
     // Ease toward where the pointer and the scroll ask.
@@ -266,11 +307,6 @@ if ("IntersectionObserver" in window) {
 
     // Aurora: curtains far off, hanging from a line that waves.
     ctx.globalCompositeOperation = "lighter";
-    var curtains = [
-      { z: 150, y: 46, len: 26, col: [80, 120, 255], amp: 7, sp: 0.00018, off: 0 },
-      { z: 175, y: 52, len: 30, col: [150, 110, 255], amp: 9, sp: 0.00013, off: 2.1 },
-      { z: 130, y: 40, len: 16, col: [255, 96, 64], amp: 5, sp: 0.00022, off: 4.2 }
-    ];
     for (var c = 0; c < curtains.length; c++) {
       var cu = curtains[c];
       for (var x = -120; x <= 120; x += 1.6) {
@@ -280,15 +316,12 @@ if ("IntersectionObserver" in window) {
         if (!project(cam.x + x, top - cu.len, wz, pb)) continue;
         var glow = 0.6 + 0.25 * Math.sin(x * 0.11 + t * cu.sp * 9 + cu.off);
         glow *= smooth(120, 60, Math.abs(x));
-        var g = ctx.createLinearGradient(0, pt.y, 0, pb.y);
-        g.addColorStop(0, "rgba(" + cu.col + ",0)");
-        g.addColorStop(0.75, "rgba(" + cu.col + "," + (0.11 * glow).toFixed(3) + ")");
-        g.addColorStop(1, "rgba(" + cu.col + ",0)");
-        ctx.strokeStyle = g;
-        ctx.lineWidth = Math.max(1, 2.6 * F / wz);
-        ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        var lw = Math.max(1, 2.6 * F / wz);
+        ctx.globalAlpha = glow;
+        ctx.drawImage(cu.img, pt.x - lw / 2, pt.y, lw, pb.y - pt.y);
       }
     }
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
 
     // Far down the fjord, a light with no source, and its trail on the water.
@@ -321,18 +354,19 @@ if ("IntersectionObserver" in window) {
     // The terrain, back to front. First the reflection, faint and
     // rippling; then each row of mountains, filled beneath its line down
     // to the water so that nearer rows hide the ones behind.
-    var base = Math.floor(cam.z / STEP) * STEP;
+    var first = Math.floor(cam.z / STEP);
+    forget(first);
     var row = [], mirror = [], water = [];
     for (var pass = 0; pass < 2; pass++) {
       for (var r = ROWS; r >= 1; r--) {
-        var z = base + r * STEP, d = z - cam.z;
+        var iz = first + r, z = iz * STEP, d = z - cam.z;
         if (d < 1.2) continue;
         var fog = Math.pow(1 - d / far, 1.8) * smooth(far, far * 0.45, d) * smooth(1.2, 10, d);
         if (fog <= 0.01) continue;
         row.length = 0; mirror.length = 0; water.length = 0;
-        var gx = Math.floor((cam.x + X0) / DX) * DX;
-        for (var wx = gx; wx <= cam.x + X1; wx += DX) {
-          var xx = wx, h = height(xx, z);
+        var ix1 = Math.floor((cam.x + X1) / DX);
+        for (var ix = Math.floor((cam.x + X0) / DX); ix <= ix1; ix++) {
+          var xx = ix * DX, h = gridHeight(ix, iz);
           if (pass === 0) {
             var ripple = Math.sin(z * 0.9 + t * 0.0016 + xx * 0.05) * 0.35;
             if (project(xx + ripple, -h * 0.92, z, pt)) mirror.push(pt.x, pt.y);
