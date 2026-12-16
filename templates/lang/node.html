@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}Underneath for Node.js: anonymous networking{% endblock title %}
+{% block description %}Networking for Node.js in which every connection is anonymous by default: net, tls, http, dns and fetch as Node.js has them, with the Tor client built in and nothing else to install.{% endblock description %}
+{% block og_title %}Underneath for Node.js: anonymous networking{% endblock og_title %}
+{% block og_description %}Networking for Node.js in which every connection is anonymous by default.{% endblock og_description %}
+{% block og_image_alt %}Underneath for Node.js: networking in which every connection is anonymous by default.{% endblock og_image_alt %}
+{% block jsonld %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareSourceCode",
+ "name": "Underneath for Node.js",
+ "description": "Networking for Node.js in which every connection is anonymous by default.",
+ "url": "{{ canonical }}",
+ "programmingLanguage": ["JavaScript", "TypeScript"],
+ "runtimePlatform": "Node.js",
+ "license": "https://spdx.org/licenses/MIT.html",
+ "keywords": ["Node.js", "networking", "anonymity", "privacy", "security", "Tor"],
+ "isPartOf": {"@type": "Organization", "name": "The Veiled Project", "url": "https://veiledproject.org/"}}
+</script>
+{% endblock jsonld %}
+{% block nav %}
+        <li><a href="#code">Code</a></li>
+        <li><a href="#why">Why</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#docs">Docs</a></li>
+{% endblock nav %}
+{% block lede %}
+    <p class="lede">Give your Node.js program connections that never reveal where it runs: the servers it reaches don't learn it, and no single point along the way sees both ends. Keep Node's own net, tls, http and fetch, mostly by changing an import. Nothing else to install: no compiler, no daemon, no proxy.</p>
+{% endblock lede %}
+{% block after %}
+    <p class="after"><span><b>One install.</b> Prebuilt for 11 platforms, nothing to compile.</span></p>
+{% endblock after %}
+{% block main %}
+<section class="wrap block reveal" id="code">
+  <div class="kicker">The code</div>
+  <h2>Node's own interfaces.</h2>
+  <p class="sub"><code class="i">underneath/net</code>, <code class="i">tls</code>, <code class="i">http</code>, <code class="i">https</code>, <code class="i">http2</code> and <code class="i">dns</code> have the shapes of Node's own modules, and TLS and HTTP are Node's own. You change the import. The rest is your program.</p>
+
+  <div class="code-grid">
+    <div class="tab-set term cut reveal" role="group" aria-label="Node.js samples">
+      <div class="tab-head">
+        <div class="tabs">
+          <label class="one" for="t-fetch"><input class="tab one" type="radio" name="tab" id="t-fetch" checked>fetch</label>
+          <label class="two" for="t-agent"><input class="tab two" type="radio" name="tab" id="t-agent">Agent</label>
+          <label class="three" for="t-onion"><input class="tab three" type="radio" name="tab" id="t-onion">Onion</label>
+        </div>
+        <span class="file">app.mjs</span>
+        <button type="button" class="copy" aria-label="Copy the code" title="Copy" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" fill="none" stroke="currentColor"/><path d="M10.5 3.5V2.5H2.5V10.5H3.5" fill="none" stroke="currentColor"/></svg><svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5L6.5 12L13 4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      </div>
+
+      <div class="panel one">
+        {{ <sample of="node" name="fetch" label="fetch code" /> }}
+        <p class="caption">The <code class="i">Response</code> is Node's own, with HTTP/2 where the server offers it. Code that takes a dispatcher gets <code class="i">new Dispatcher()</code>, for <code class="i">fetch</code> and undici.</p>
+      </div>
+
+      <div class="panel two">
+        {{ <sample of="node" name="agent" label="Agent code" /> }}
+        <p class="caption">Any library that takes an agent. axios, got, node-fetch and ws are tested with it.</p>
+      </div>
+
+      <div class="panel three">
+        {{ <sample of="node" name="onion" label="Onion code" /> }}
+        <p class="caption">Node's own <code class="i">http.Server</code>, with no public address and no open port. Clients reach it only through the network.</p>
+      </div>
+    </div>
+
+    <ol class="notes one reveal">
+      <li data-pin="1">
+        <h3>One import</h3>
+        <p><code class="i">fetch</code> from the package, in place of Node's. Importing it changes nothing else in Node.js.</p>
+      </li>
+      <li data-pin="2">
+        <h3>The same call</h3>
+        <p>The anonymity network client starts inside your process on first use. The server never learns where the program runs.</p>
+      </li>
+    </ol>
+    <ol class="notes two reveal">
+      <li data-pin="1">
+        <h3>One agent</h3>
+        <p><code class="i">Agent</code> from <code class="i">underneath/https</code> is Node's own <code class="i">https.Agent</code>, so certificates, ALPN, keep-alive and session resumption work as in Node.js.</p>
+      </li>
+      <li data-pin="2">
+        <h3>Passed as usual</h3>
+        <p>Give it where the library takes an agent. Node's own <code class="i">get</code> and <code class="i">request</code> come from <code class="i">underneath/http</code> and <code class="i">underneath/https</code> with it already set.</p>
+      </li>
+    </ol>
+    <ol class="notes three reveal">
+      <li data-pin="1">
+        <h3>Node's own server</h3>
+        <p><code class="i">createServer</code> from <code class="i">underneath/http</code> returns Node's <code class="i">http.Server</code>.</p>
+      </li>
+      <li data-pin="2">
+        <h3>An address of its own</h3>
+        <p><code class="i">onion.generateKey()</code> makes a new onion address; <code class="i">onion.readKey()</code> reads one you already have.</p>
+      </li>
+      <li data-pin="3">
+        <h3>Never every interface</h3>
+        <p>A server listens on an onion address, loopback, a Unix socket or a named pipe, never on every interface of the machine.</p>
+      </li>
+    </ol>
+  </div>
+
+  <div class="diffs reveal">
+    <div class="diff cut">
+      <header>fetch <b>Node.js</b></header>
+      <pre tabindex="0" role="region" aria-label="fetch changes"><code><span class="ln add"><span class="k">import</span> { <span class="f">fetch</span> } <span class="k">from</span> <span class="s">'underneath'</span>;</span><span class="ln"> </span><span class="ln"><span class="k">const</span> response = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">'https://example.com/'</span>);</span></code></pre>
+    </div>
+    <div class="diff cut">
+      <header>Sockets <b>node:net</b></header>
+      <pre tabindex="0" role="region" aria-label="Socket changes"><code><span class="ln del"><span class="k">import</span> net <span class="k">from</span> <span class="s">'node:net'</span>;</span><span class="ln add"><span class="k">import</span> net <span class="k">from</span> <span class="s">'underneath/net'</span>;</span><span class="ln"> </span><span class="ln"><span class="k">const</span> socket = net.<span class="f">connect</span>(<span class="n">80</span>, <span class="s">'example.com'</span>);</span></code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block reveal" id="why">
+  <div class="kicker">Why Underneath</div>
+  <h2>Hidden by design, not by discipline.</h2>
+  <p class="sub">Anonymity that depends on every developer remembering every rule fails the first time someone forgets. Underneath makes the safe path the easy one, for you and for everyone who runs what you build.</p>
+
+  <div class="pillars reveal">
+    <div class="pillar">
+      <span class="rune" aria-hidden="true">ᚢ</span>
+      <div class="idx">01</div>
+      <h3>Anonymous by default</h3>
+      <p>Every connection the package makes to the internet is anonymous, and names are looked up through the network, not on your machine.</p>
+    </div>
+    <div class="pillar">
+      <span class="rune" aria-hidden="true">ᚾ</span>
+      <div class="idx">02</div>
+      <h3>No network permission</h3>
+      <p>It runs under Node's permission model with no network permission at all: <code class="i">node --permission --allow-addons app.js</code>.</p>
+    </div>
+    <div class="pillar">
+      <span class="rune" aria-hidden="true">ᛏ</span>
+      <div class="idx">03</div>
+      <h3>The interfaces you know</h3>
+      <p>Node's own shapes, methods and error codes, such as <code class="i">ECONNREFUSED</code> and <code class="i">ENOTFOUND</code>. TLS and HTTP are Node's own, not copies of them.</p>
+    </div>
+    <div class="pillar">
+      <span class="rune" aria-hidden="true">ᛁ</span>
+      <div class="idx">04</div>
+      <h3>One install</h3>
+      <p>npm fetches one prebuilt addon for the machine it runs on. No compiler, no install script, no daemon to keep running, no port to open.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block reveal" id="features">
+  <div class="kicker">Features</div>
+  <h2>The details.</h2>
+  <p class="sub">What the package does today, with its limits.</p>
+
+  <div class="features reveal">
+    <div class="group cut">
+      <h3><span>01</span>Node's own modules</h3>
+      <dl>
+        <dt>net and tls</dt>
+        <dd><code class="i">Socket</code> is a <code class="i">stream.Duplex</code> with <code class="i">net.Socket</code>'s members.</dd>
+        <dt>http, https and http2</dt>
+        <dd>HTTP/2 over TLS with ALPN, for <code class="i">http2.connect</code> and for <code class="i">fetch</code>.</dd>
+        <dt>dns and dns/promises</dt>
+        <dd><code class="i">lookup</code>, <code class="i">resolve4</code>, <code class="i">resolve6</code> and <code class="i">Resolver</code>.</dd>
+        <dt>Node's error codes</dt>
+        <dd><code class="i">ECONNREFUSED</code>, <code class="i">ENOTFOUND</code>, <code class="i">EADDRINUSE</code>.</dd>
+      </dl>
+    </div>
+    <div class="group cut">
+      <h3><span>02</span>Your libraries on top</h3>
+      <dl>
+        <dt>Agents</dt>
+        <dd>For anything that takes one; axios, got, node-fetch and ws are tested.</dd>
+        <dt>A dispatcher</dt>
+        <dd>For <code class="i">fetch</code> and undici.</dd>
+        <dt>TypeScript</dt>
+        <dd>Types built in.</dd>
+        <dt>ES modules and CommonJS</dt>
+        <dd>CommonJS loads it with <code class="i">require()</code>.</dd>
+      </dl>
+    </div>
+    <div class="group cut">
+      <h3><span>03</span>Onion services</h3>
+      <dl>
+        <dt>Onion addresses</dt>
+        <dd>Listen on one with Node's own servers; make a key or read one.</dd>
+        <dt>Never every interface</dt>
+        <dd>Loopback, Unix sockets and named pipes otherwise.</dd>
+      </dl>
+    </div>
+    <div class="group cut">
+      <h3><span>04</span>Nothing else to install</h3>
+      <dl>
+        <dt>Prebuilt</dt>
+        <dd>Linux, macOS and Windows, on x64 and arm64 among others.</dd>
+        <dt>No install script</dt>
+        <dd>npm picks the addon for the platform, as an optional dependency.</dd>
+        <dt>A clear failure</dt>
+        <dd>A missing addon fails with <code class="i">ERR_UNDERNEATH_BINARY</code> and the command that fixes it.</dd>
+      </dl>
+    </div>
+    <div class="group cut">
+      <h3><span>05</span>Nothing changed by surprise</h3>
+      <dl>
+        <dt>Importing changes nothing</dt>
+        <dd>Node's own networking stays as it was.</dd>
+        <dt>Nothing loaded early</dt>
+        <dd>The client starts on first use.</dd>
+        <dt>No network permission</dt>
+        <dd>Its tests of every interface pass under <code class="i">--permission</code> with no network granted.</dd>
+      </dl>
+      <p class="note"><code class="i">--allow-addons</code> admits every native addon, not this one alone.</p>
+    </div>
+    <div class="group cut">
+      <h3><span>06</span>Limits</h3>
+      <dl>
+        <dt>Code that bypasses it</dt>
+        <dd>Node's <code class="i">http.request</code> without the package's agent, or Node's <code class="i">fetch</code> without its dispatcher, still uses Node's own networking.</dd>
+        <dt>Name lookups</dt>
+        <dd>A and AAAA records only; other types fail with <code class="i">ENOTIMP</code>.</dd>
+        <dt>Socket options</dt>
+        <dd><code class="i">setNoDelay</code> and <code class="i">setKeepAlive</code> do nothing through Tor.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+{% include "partials/how.html" %}
+
+<section class="wrap block call reveal" id="docs">
+  <div class="kicker">Documentation</div>
+  <h2>Go under.</h2>
+  <p class="sub">Linux, macOS and Windows. Node.js 22.14 or later. MIT.</p>
+  {% include "partials/install.html" %}
+  <p class="sub">The guide and the API reference come with the first release. Underneath for Node.js is built on <a href="/rust/">Underneath</a>, the networking library for Rust.</p>
+</section>
+{% endblock main %}
+{% block foot_licence %}
+    <p>Underneath for Node.js is licensed under MIT.</p>
+{% endblock foot_licence %}

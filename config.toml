@@ -35,3 +35,14 @@ api = "https://docs.rs/underneath"
 registry = "crates.io"
 registry_url = "https://crates.io/crates/underneath"
 repo = "https://github.com/veiledproject/underneath"
+
+[[extra.languages]]
+slug = "node"
+name = "Node.js"
+listed = false
+command = "npm install"
+package = "underneath"
+short = "fetch"
+file = "app.mjs"
+registry = "npm"
+registry_url = "https://www.npmjs.com/package/underneath"

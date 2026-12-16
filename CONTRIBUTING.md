@@ -13,7 +13,8 @@ the release named in
 1. Edit a language's page in `templates/lang/<language>.html`, what
    every page shares in `templates/base.html` and `templates/partials/`,
    or a code sample in `content/<language>/samples/`. The sample template in `templates/sample.html` reads
-   Zola's highlights and numbers the runs that match the Async notes.
+   Zola's highlights and numbers the runs that match the notes: in
+   Rust's Async sample and in every Node.js sample.
    Edit the scene and page interactions in `static/js/page.js` and
    their styles in `static/css/page.css`. Make reusable changes in the
    shared files and keep `site.css`, `tokens.css`, `grain.svg` and
@@ -25,7 +26,10 @@ the release named in
 3. If you changed a code sample, build it against Underneath: put the
    sample in a new binary crate that depends on Underneath (before its
    first release, `underneath = { git = "https://github.com/veiledproject/underneath" }`),
-   and run `cargo check`.
+   and run `cargo check`. A Node.js sample is checked the same way: save
+   it as an `.mts` file in a new folder that has the `underneath` package
+   and the libraries it imports installed, and run `tsc --noEmit` with
+   `"module": "nodenext"` and `"strict": true`.
 4. Run `zola build`, then `python3 checks/check.py` from the repository's
    root. It must report no problems.
 

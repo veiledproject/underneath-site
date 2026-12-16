@@ -35,7 +35,8 @@
 <title>{% block title %}{% endblock title %}</title>
 <meta name="description" content="{% block description %}{% endblock description %}">
 <link rel="canonical" href="{{ canonical }}">
-<meta name="referrer" content="no-referrer">
+{% if language and not language.listed %}<meta name="robots" content="noindex">
+{% endif %}<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#04060b">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

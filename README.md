@@ -45,11 +45,12 @@ and built with [Zola](https://www.getzola.org/).
   the root shows Rust's page, and `/rust/` points search engines to the
   root; from the second language on, the root is `templates/index.html`.
   An unlisted language's page is built, but stays out of the language
-  switch, the root and the sitemap.
+  switch, the root and the sitemap, and asks search engines not to
+  index it.
 - **Code samples are highlighted at build time**, from
   `content/<language>/samples/`. The lines a sample highlights are listed in its
-  fence (`hl_lines`), and in the Async sample each run of them is numbered
-  to match the notes beside the panel.
+  fence (`hl_lines`), and in Rust's Async sample and every Node.js sample
+  each run of them is numbered to match the notes beside the panel.
 - **The API documentation is docs.rs's.** docs.rs builds and serves every
   release published to crates.io; the page only links there.
 

@@ -1,8 +1,9 @@
-{#- The eyebrow. Once more than one language is listed, it carries the
+{#- The eyebrow, naming the page's own language, or on the root the one
+    listed language. Once more than one language is listed, it carries the
     language switch: each listed language a link, the page's own marked
-    as current. Step 3 of the site's plan styles it. -#}
+    as current. -#}
 {%- if listed <= 1 %}
-    <p class="eyebrow">A networking library for {% for l in config.extra.languages %}{% if l.listed %}{{ l.name }}{% endif %}{% endfor %}</p>
+    <p class="eyebrow">A networking library for {% if language %}{{ language.name }}{% else %}{% for l in config.extra.languages %}{% if l.listed %}{{ l.name }}{% endif %}{% endfor %}{% endif %}</p>
 {%- else %}
     <p class="eyebrow">A networking library for</p>
     <nav class="switch" aria-label="Languages">{% for l in config.extra.languages %}{% if l.listed %}<a href="/{{ l.slug }}/"{% if l.slug == slug %} aria-current="page"{% endif %}>{{ l.name }}</a>{% endif %}{% endfor %}</nav>
