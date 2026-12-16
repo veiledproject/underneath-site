@@ -1,0 +1,23 @@
+{#- How it works: the same on every page. -#}
+<section class="wrap block reveal" id="how">
+  <div class="kicker">How it works</div>
+  <h2>No one sees both ends.</h2>
+  <p class="sub">Every connection to the internet travels through <a href="https://www.torproject.org">Tor™</a>, with the client built into your program. That is why there is nothing to set up: no daemon, no proxy, no server of your own. A connection to a server crosses three relays, and none of them sees both who you are and whom you talk to.</p>
+
+  <div class="circuit reveal">
+    <div class="circuit-stage" role="region" tabindex="0" aria-label="Relay path">
+      <svg viewBox="0 0 1000 112" role="group" aria-label="Your program wraps each message in three layers of encryption, one for each relay. The guard, the middle and the exit each remove their own layer, and the exit passes the data on to the server.">
+        <g fill="none"><g class="seg lit" data-s="0"><path class="layers" d="M120 43H299M120 49H299M120 40H299M120 52H299M120 37H299M120 55H299"/><path class="core" d="M120 46H299"/></g><g class="seg lit" data-s="1"><path class="layers" d="M311 43H494M311 49H494M311 40H494M311 52H494"/><path class="core" d="M311 46H494"/></g><g class="seg lit" data-s="2"><path class="layers" d="M506 43H689M506 49H689"/><path class="core" d="M506 46H689"/></g><g class="seg lit" data-s="3"><path class="core" d="M701 46H882"/></g></g>
+        <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" letter-spacing="3" text-anchor="middle"><g role="button" class="node lit on" data-n="0" transform="translate(110 46)" tabindex="0" aria-label="Your program"><rect x="-80" y="-30" width="160" height="80" fill="transparent"/><rect x="-4" y="-4" width="8" height="8" transform="rotate(45)" class="m-you"/><text y="44">YOUR PROGRAM</text><path class="tick" d="M-8 54H8"/></g><g role="button" class="node lit" data-n="1" transform="translate(305 46)" tabindex="0" aria-label="The guard relay"><rect x="-80" y="-30" width="160" height="80" fill="transparent"/><path d="M0 -18V18" class="m-relay"/><text y="44">GUARD</text><path class="tick" d="M-8 54H8"/></g><g role="button" class="node lit" data-n="2" transform="translate(500 46)" tabindex="0" aria-label="The middle relay"><rect x="-80" y="-30" width="160" height="80" fill="transparent"/><path d="M0 -18V18" class="m-relay"/><text y="44">MIDDLE</text><path class="tick" d="M-8 54H8"/></g><g role="button" class="node lit" data-n="3" transform="translate(695 46)" tabindex="0" aria-label="The exit relay"><rect x="-80" y="-30" width="160" height="80" fill="transparent"/><path d="M0 -18V18" class="m-relay"/><text y="44">EXIT</text><path class="tick" d="M-8 54H8"/></g><g role="button" class="node lit" data-n="4" transform="translate(890 46)" tabindex="0" aria-label="The server"><rect x="-80" y="-30" width="160" height="80" fill="transparent"/><rect x="-5" y="-5" width="10" height="10" class="m-server"/><text y="44">SERVER</text><path class="tick" d="M-8 54H8"/></g></g>
+      </svg>
+    </div>
+    <p class="circuit-caption" aria-live="off">Your program wraps each message in three layers, one for each relay.</p>
+    <div class="circuit-notes">
+      <div><b>Run by volunteers</b>The relays are run by volunteers. A connection to a server crosses three of them.</div>
+      <div><b>Layered encryption</b>Each relay removes one layer and knows only the hops on either side of it.</div>
+      <div><b>Onion services</b>Connect to an onion address, or listen on one, and the connection never leaves the network at all.</div>
+    </div>
+  </div>
+
+  <p class="truth reveal"><b>What stays yours</b>Underneath protects the network path. What your program sends is still yours to guard: a plain HTTP request can be read by the exit relay, as by anyone on the path without Tor. Use TLS for anything that should stay private.</p>
+</section>

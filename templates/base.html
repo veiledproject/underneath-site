@@ -1,0 +1,131 @@
+{#- Every page: the head, the sky, the bar, the hero and the footer.
+    Each language's page extends it from templates/lang/<slug>.html, and
+    the root from index.html. A language page reads its version from its
+    registry at build time; a failed read fails the build, so the page
+    never shows a version it could not check. crates.io asks automated
+    clients to name themselves in a User-Agent. -#}
+{%- set slug = section.extra.language | default(value="") -%}
+{%- set language = "" -%}
+{%- set listed = 0 -%}
+{%- for l in config.extra.languages -%}
+  {%- if l.slug == slug -%}{%- set_global language = l -%}{%- endif -%}
+  {%- if l.listed -%}{%- set_global listed = listed + 1 -%}{%- endif -%}
+{%- endfor -%}
+{%- set version = "" -%}
+{%- set msrv = "" -%}
+{%- if language and language.registry == "crates.io" -%}
+  {%- set record = load_data(url="https://crates.io/api/v1/crates/" ~ language.package, format="json", headers=["User-Agent=underneath-site build (https://underneath.dev)"]) -%}
+  {%- set_global version = record.crate.max_stable_version | default(value=record.crate.newest_version) -%}
+  {%- for v in record.versions -%}{%- if v.num == version -%}{%- set_global msrv = v.rust_version -%}{%- endif -%}{%- endfor -%}
+{%- endif -%}
+{%- set prerelease = version and (version | split(pat=".") | first) == "0" -%}
+{#- While the root shows a language's page, that page's own address
+    points search engines to the root. -#}
+{%- if language and config.extra.root == language.slug -%}
+  {%- set canonical = config.base_url ~ "/" -%}
+{%- else -%}
+  {%- set canonical = config.base_url ~ current_path -%}
+{%- endif -%}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock title %}</title>
+<meta name="description" content="{% block description %}{% endblock description %}">
+<link rel="canonical" href="{{ canonical }}">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#04060b">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Underneath">
+<meta property="og:title" content="{% block og_title %}{% endblock og_title %}">
+<meta property="og:description" content="{% block og_description %}{% endblock og_description %}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ config.base_url }}/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="{% block og_image_alt %}{% endblock og_image_alt %}">
+<meta name="twitter:card" content="summary_large_image">
+{% block jsonld %}{% endblock jsonld %}
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/page.css">
+</head>
+<body class="product no-js">
+
+<p class="sr" id="copied" role="status" aria-live="polite"></p>
+<div class="sky" aria-hidden="true">
+  <div class="aurora"><span></span><span></span><span></span></div>
+  <canvas id="scene"></canvas>
+</div>
+
+<nav class="topbar at-top" aria-label="Underneath">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Underneath">
+      <svg class="icon" viewBox="56 70 400 352" aria-hidden="true"><path fill="#c9d6e2" d="M128 268V134L192 86V268ZM320 268V86L384 134V268Z"/><path stroke="#c9d6e2" stroke-opacity=".35" stroke-width="8" d="M56 288H456"/><path fill="none" stroke="#c9d6e2" stroke-opacity=".4" stroke-width="30" d="M160 308V340L202 406H310L352 340V308"/></svg>
+      <svg class="word" viewBox="-12 -14 952 160" aria-hidden="true">
+        <use href="#glyphs" clip-path="url(#above)" stroke="#c9d6e2" stroke-width="9"/>
+        <g clip-path="url(#beneath)"><use href="#glyphs" transform="translate(0 5)" stroke="#c9d6e2" stroke-opacity=".35" stroke-width="6"/></g>
+      </svg>
+    </a>
+    <details class="product-menu" open>
+      <summary>Menu</summary>
+      <ul>
+{% block nav %}{% endblock nav %}
+        <li><a class="gh-link" href="https://github.com/veiledproject/underneath" aria-label="Underneath on GitHub" title="GitHub"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+      </ul>
+    </details>
+  </div>
+</nav>
+
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="runes"><span role="img" title="undir · under" aria-label="undir · under">ᚢᚾᛏᛁᚱ</span></div>
+{% include "partials/switch.html" %}
+    <h1 class="word"><span class="sr">Underneath</span><svg viewBox="-12 -14 952 160" aria-hidden="true">
+      <defs>
+        <g id="glyphs" fill="none" stroke-linecap="square" stroke-linejoin="miter"><path transform="translate(0 0)" d="M0 0V78L14 100H50L64 78V0"/><path transform="translate(96 0)" d="M0 100V0L64 100V0"/><path transform="translate(192 0)" d="M0 0H44L64 20V80L44 100H0Z"/><path transform="translate(288 0)" d="M64 0H0V100H64M0 50H46"/><path transform="translate(384 0)" d="M0 100V0H46L64 18V32L46 50H0M28 50L64 100"/><path transform="translate(480 0)" d="M0 100V0L64 100V0"/><path transform="translate(576 0)" d="M64 0H0V100H64M0 50H46"/><path transform="translate(672 0)" d="M0 100L32 0L64 100"/><path transform="translate(768 0)" d="M0 0H64M32 0V100"/><path transform="translate(864 0)" d="M0 0V100M64 0V100M0 50H64"/></g>
+        <clipPath id="above"><rect x="-20" y="-20" width="980" height="82"/></clipPath>
+        <clipPath id="beneath"><rect x="-20" y="62" width="980" height="100"/></clipPath>
+      </defs>
+      <use href="#glyphs" clip-path="url(#above)" stroke="#eef4f9" stroke-width="5"/>
+      <g clip-path="url(#beneath)"><use href="#glyphs" transform="translate(0 5)" stroke="#ff5a3c" stroke-opacity=".9" stroke-width="2.2"/></g>
+      <line x1="-12" y1="62" x2="940" y2="62" stroke="#eef4f9" stroke-opacity=".35" stroke-width="1"/>
+    </svg></h1>
+    <p class="tag">Every connection anonymous. <em>By default.</em></p>
+{% block lede %}{% endblock lede %}
+
+{% block install %}{% include "partials/install.html" %}{% endblock install %}
+{% block after %}{% endblock after %}
+  </div>
+  <div class="stage" aria-hidden="true"></div>
+</header>
+
+<main class="product">
+
+{% block main %}{% endblock main %}
+
+</main>
+
+<footer class="wrap site-foot">
+  <div>
+    <div class="runes"><span role="img" title="undir · under" aria-label="undir · under">ᚢᚾᛏᛁᚱ</span></div>
+    <p>Underneath is part of <a href="https://veiledproject.org">the Veiled Project</a>.</p>
+    <p>Connects through <a href="https://www.torproject.org">the Tor network</a>.</p>
+{% block foot_version %}{% endblock foot_version %}
+  </div>
+  <div>
+{% block foot_licence %}{% endblock foot_licence %}
+    <p>Tor is a trademark of The Tor Project; all rights reserved. Underneath is produced independently and is not endorsed or sponsored by, or affiliated with, the Tor Project.</p>
+  </div>
+</footer>
+
+<script src="/js/tabs.js"></script>
+<script src="/js/page.js"></script>
+</body>
+</html>

@@ -10,8 +10,9 @@ the release named in
 
 ## Making a change
 
-1. Edit the page in `templates/index.html` or a code sample in
-   `content/samples/`. The sample template in `templates/sample.html` reads
+1. Edit a language's page in `templates/lang/<language>.html`, what
+   every page shares in `templates/base.html` and `templates/partials/`,
+   or a code sample in `content/<language>/samples/`. The sample template in `templates/sample.html` reads
    Zola's highlights and numbers the runs that match the Async notes.
    Edit the scene and page interactions in `static/js/page.js` and
    their styles in `static/css/page.css`. Make reusable changes in the
@@ -42,8 +43,8 @@ form, since a squash merge makes it the commit's first line.
 
 | Area | What it covers |
 |------|----------------|
-| `page` | The markup and text in `templates/index.html`, `templates/404.html` and `content/_index.md`. |
-| `samples` | The code samples in `content/samples/` and `templates/sample.html`. |
+| `page` | The markup and text of the pages: `templates/` except `sample.html`, `content/_index.md` and each language's `_index.md`. |
+| `samples` | The code samples in `content/<language>/samples/` and `templates/sample.html`. |
 | `style` | `static/css/`. |
 | `scene` | The animation in `static/js/page.js` and its styles. |
 | `icons` | The favicons, icons and web manifest in `static/`. |

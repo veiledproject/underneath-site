@@ -11,3 +11,27 @@ style = "inline"
 theme = "veiled-night"
 extra_themes = ["themes/veiled-night.json"]
 error_on_missing_language = true
+
+# The languages Underneath speaks, in the order the site lists them: Rust,
+# the core, first, then each binding in the order it was released. Each
+# has a page at /<slug>/, from templates/lang/<slug>.html and its samples
+# in content/<slug>/samples/. `listed = false` builds the page but keeps
+# it out of the language switch, the root page and the sitemap.
+[extra]
+# While only one language is listed, the root shows that language's page
+# and its own address points search engines there.
+root = "rust"
+
+[[extra.languages]]
+slug = "rust"
+name = "Rust"
+listed = true
+command = "cargo add"
+package = "underneath"
+short = "async"
+file = "main.rs"
+guide = "https://github.com/veiledproject/underneath/blob/main/docs/GUIDE.md"
+api = "https://docs.rs/underneath"
+registry = "crates.io"
+registry_url = "https://crates.io/crates/underneath"
+repo = "https://github.com/veiledproject/underneath"
