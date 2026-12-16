@@ -15,15 +15,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Underneath: anonymous networking for Rust</title>
-<meta name="description" content="A networking library for Rust in which every connection is anonymous by default. Nothing to install, no proxy to configure, no server of your own to run.">
+<meta name="description" content="A networking library for Rust in which every connection is anonymous by default. Connections go through Tor, with the client built in: no proxy and no daemon.">
+<link rel="canonical" href="{{ config.base_url }}/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#04060b">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta property="og:title" content="Underneath">
-<meta property="og:image" content="{{ config.base_url }}/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Underneath">
+<meta property="og:title" content="Underneath: anonymous networking for Rust">
+<meta property="og:description" content="A networking library for Rust in which every connection is anonymous by default.">
+<meta property="og:url" content="{{ config.base_url }}/">
+<meta property="og:image" content="{{ config.base_url }}/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Underneath: a networking library for Rust in which every connection is anonymous by default.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareSourceCode",
+ "name": "Underneath",
+ "description": "A networking library for Rust in which every connection is anonymous by default.",
+ "url": "{{ config.base_url }}/",
+ "codeRepository": "https://github.com/veiledproject/underneath",
+ "programmingLanguage": "Rust",
+ "runtimePlatform": "Linux, macOS, Windows",
+ "version": "{{ version }}",
+ "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
+ "keywords": ["Rust", "networking", "anonymity", "privacy", "security", "Tor"],
+ "isPartOf": {"@type": "Organization", "name": "The Veiled Project", "url": "https://veiledproject.org/"}}
+</script>
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/page.css">
 </head>

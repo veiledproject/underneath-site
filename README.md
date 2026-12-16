@@ -16,7 +16,7 @@ and built with [Zola](https://www.getzola.org/).
 | `static/css/page.css` | Styles specific to Underneath, loaded after the shared styles. |
 | `static/js/tabs.js` | Shared keyboard controls for tabs and fades at the edges of scrolling content. |
 | `static/js/page.js` | The fjord scene, navigation, copy buttons, section transitions and relay path. |
-| `static/` | Also holds the icons and web manifest. Zola copies everything here as it is. |
+| `static/` | Also holds the icons, the web manifest and the image a shared link shows. Zola copies everything here as it is. |
 | `checks/check.py` | The checks the built page must pass. |
 | `.github/workflows/pages.yml` | Builds and deploys the site with GitHub Actions. |
 | `.github/zola/Dockerfile` | The Zola release the site is built with: its official image, pinned by digest. |
