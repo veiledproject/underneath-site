@@ -22,7 +22,10 @@ and built with [Zola](https://www.getzola.org/).
 | `static/js/tabs.js` | Shared keyboard controls for tabs and fades at the edges of scrolling content. |
 | `static/js/page.js` | The fjord scene, navigation, copy buttons, section transitions and relay path. |
 | `static/` | Also holds the icons, the web manifest and the image a shared link shows. Zola copies everything here as it is. |
+| `static/node/api/<version>/` | The API reference of each release of Underneath for Node.js, as TypeDoc writes it. |
+| `build/reference.py` | Run after the build: serves the newest reference at `/node/api/`. |
 | `checks/check.py` | The checks the built page must pass. |
+| `checks/generated.txt` | The folders of the built site that another tool wrote, which the checks read only for what they load. |
 | `.github/workflows/pages.yml` | Builds and deploys the site with GitHub Actions. |
 | `.github/zola/Dockerfile` | The Zola release the site is built with: its official image, pinned by digest. |
 | `.github/dependabot.yml` | Proposes updates of the pinned actions and the Zola image each week, a week after their release. |
@@ -54,8 +57,17 @@ and built with [Zola](https://www.getzola.org/).
   `content/<language>/samples/`. The lines a sample highlights are listed in its
   fence (`hl_lines`), and in Rust's Async sample and every Node.js sample
   each run of them is numbered to match the notes beside the panel.
-- **The API documentation is docs.rs's.** docs.rs builds and serves every
-  release published to crates.io; the page only links there.
+- **Rust's API documentation is docs.rs's.** docs.rs builds and serves
+  every release published to crates.io; the page only links there.
+- **Node.js's API reference is served here**, at `/node/api/`, and each
+  release at `/node/api/<version>/`. The release of Underneath for
+  Node.js opens a pull request that adds its reference to
+  `static/node/api/<version>/`, as TypeDoc writes it, and the merge
+  publishes it. `build/reference.py` copies the highest release to
+  `/node/api/`, so the repository holds each release once, and keeps
+  the version folders out of search engines in `robots.txt`. The checks
+  read the reference only for what it loads: nothing may come from
+  another host.
 
 The page keeps these rules: it loads nothing from another host, it works
 without JavaScript, it respects reduced motion, and every code sample on
@@ -69,6 +81,7 @@ and Python 3.9 or later. The build reads crates.io, so
 it needs the network.
 
     zola build
+    python3 build/reference.py
     python3 checks/check.py
 
 The release is named in one place, that Dockerfile. To build with
@@ -86,7 +99,7 @@ and open `http://127.0.0.1:1111/`. Stop it with Ctrl+C when you are done.
 ## Publishing
 
 `.github/workflows/pages.yml` builds the site with a pinned Zola release,
-runs the checks, and deploys `public/` to GitHub Pages from Actions. It
+serves the newest API reference, runs the checks, and deploys `public/` to GitHub Pages from Actions. It
 rebuilds on every push to `main`, every day, and on demand. GitHub turns
 off scheduled workflows in a repository with no activity for 60 days; run
 the workflow by hand to turn the daily rebuild back on.
