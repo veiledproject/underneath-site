@@ -3,7 +3,7 @@
     {%- for sitemap_entry in entries %}
     {%- set_global skip = false %}
     {%- for l in config.extra.languages %}
-    {%- if sitemap_entry.permalink == config.base_url ~ "/" ~ l.slug ~ "/" and (not l.listed or config.extra.root == l.slug) %}{% set_global skip = true %}{% endif %}
+    {%- if sitemap_entry.permalink == config.base_url ~ "/" ~ l.slug ~ "/" and (not l.listed or (config.extra.root | default(value="")) == l.slug) %}{% set_global skip = true %}{% endif %}
     {%- endfor %}
     {%- if not skip %}
     <url>

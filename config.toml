@@ -18,9 +18,6 @@ error_on_missing_language = true
 # in content/<slug>/samples/. `listed = false` builds the page but keeps
 # it out of the language switch, the root page and the sitemap.
 [extra]
-# While only one language is listed, the root shows that language's page
-# and its own address points search engines there.
-root = "rust"
 
 [[extra.languages]]
 slug = "rust"
@@ -39,10 +36,13 @@ repo = "https://github.com/veiledproject/underneath"
 [[extra.languages]]
 slug = "node"
 name = "Node.js"
-listed = false
+listed = true
 command = "npm install"
 package = "underneath"
 short = "fetch"
 file = "app.mjs"
 registry = "npm"
 registry_url = "https://www.npmjs.com/package/underneath"
+guide = "https://github.com/veiledproject/underneath-node/blob/main/docs/README.md"
+api = "https://underneath.dev/node/api/"
+repo = "https://github.com/veiledproject/underneath-node"

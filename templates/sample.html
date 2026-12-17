@@ -1,9 +1,10 @@
 {#- Zola marks each highlighted line with a background. Use the shared
     highlight and number the start of each run in the samples whose notes
-    are numbered: Rust's Async sample and every Node.js sample.
+    are numbered: Rust's Async sample and every Node.js sample. The root
+    passes pins=false, since it shows no notes beside its panel.
     The samples of each language are in content/<lang>/samples/.
     Each line span occupies one row in the code grid. -#}
-{%- component sample(of, name, label) -%}
+{%- component sample(of, name, label, pins=true) -%}
 {%- set sample = get_page(path=of ~ "/samples/" ~ name ~ ".md") -%}
 {%- set lines = sample.content | split(pat='<span class="giallo-l"') -%}
 {%- set pre = '<pre tabindex="0" role="region" aria-label="' ~ label ~ '"' -%}
@@ -15,7 +16,7 @@
   {%- set end = attrs | length -%}
   {%- set highlight = "background-color:" in attrs -%}
   <span class="giallo-l{% if highlight %} hl{% endif %}"
-  {%- if (name == "async" or of == "node") and highlight and not previous -%}
+  {%- if pins and (name == "async" or of == "node") and highlight and not previous -%}
     {%- set_global pin = pin + 1 %} data-pin="{{ pin }}"
   {%- endif -%}
   {{ line[end:] | trim | safe }}

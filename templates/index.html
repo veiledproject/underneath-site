@@ -58,7 +58,7 @@
 {%- set_global n = 0 %}
 {%- for l in config.extra.languages %}{% if l.listed %}
     <div class="panel {{ tabs[n] }}">
-      {{ <sample of={l.slug} name={l.short} label={l.name ~ " code"} /> }}
+      {{ <sample of={l.slug} name={l.short} label={l.name ~ " code"} pins={false} /> }}
       <p class="caption"><a href="/{{ l.slug }}/">Underneath for {{ l.name }}</a></p>
     </div>
 {%- set_global n = n + 1 %}{% endif %}{% endfor %}
@@ -121,7 +121,7 @@
 <section class="wrap block call reveal" id="docs">
   <div class="kicker">Documentation</div>
   <h2>Go under.</h2>
-  <p class="sub">MIT or Apache-2.0. Each language's guide, API reference and package.</p>
+  <p class="sub">Each language's guide, API reference and package.</p>
 {%- for l in config.extra.languages %}{% if l.listed %}
   <div class="links">
     <a class="btn cut primary" href="{{ l.guide }}">{{ l.name }}: the guide</a>
@@ -132,5 +132,5 @@
 </section>
 {% endblock main %}
 {% block foot_licence %}
-    <p>Underneath is licensed under MIT or Apache-2.0, at your option. Its Tor client is Arti, the Tor Project's Tor client in Rust.</p>
+    <p>Underneath is licensed under MIT or Apache-2.0, at your option, and Underneath for Node.js under MIT. Node.js is a trademark of the OpenJS Foundation. Its Tor client is Arti, the Tor Project's Tor client in Rust.</p>
 {% endblock foot_licence %}
