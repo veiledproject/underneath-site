@@ -248,6 +248,8 @@
         <dd>Node.js 25 or later; 22 and 24 have no network permission.</dd>
         <dt>No UDP through Tor</dt>
         <dd><code class="i">underneath/dgram</code> reaches private addresses only, with no broadcast or multicast.</dd>
+        <dt>No proof of work</dt>
+        <dd>A server cannot ask its clients for proof of work, and a client cannot solve it, so an onion service that asks for it under attack may keep a connection waiting or fail it until the attack ends.</dd>
         <dt>Name lookups</dt>
         <dd>Addresses (A and AAAA) and reverse lookups only; other types fail with <code class="i">ENOTIMP</code>.</dd>
         <dt>Half-closes</dt>
