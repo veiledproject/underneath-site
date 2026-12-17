@@ -4,3 +4,12 @@
 /* The relay script replaces the caption halfway through the crossfade. */
 .circuit-caption { transition: opacity .6s ease; }
 .circuit-caption.out { opacity: 0; }
+
+/* A long group, such as the limits, spans the grid with its items in
+   columns, each item kept whole and ruled above. */
+.features .group.wide { grid-column: 1 / -1; }
+.features .wide dl { columns: 3; column-gap: 36px; }
+.features .wide dl > div { break-inside: avoid; padding: 11px 0; border-top: 1px solid rgba(140,200,230,.08); }
+.features .wide dd { margin-bottom: 0; }
+@media (max-width: 1100px) { .features .wide dl { columns: 2; } }
+@media (max-width: 700px) { .features .wide dl { columns: 1; } }
