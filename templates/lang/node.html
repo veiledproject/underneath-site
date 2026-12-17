@@ -27,8 +27,13 @@
 {% block lede %}
     <p class="lede">Give your Node.js program connections that never reveal where it runs: the servers it reaches don't learn it, and no single point along the way sees both ends. Keep Node's own net, tls, http, dns and fetch, mostly by changing an import. Nothing else to install: no compiler, no daemon, no proxy.</p>
 {% endblock lede %}
+{#- Until the first release on npm, the install line says so in place of
+    a command: npm holds only a placeholder under the name. -#}
+{% block install %}
+    <p class="after"><span><b>Not on npm yet.</b> The first release is in preparation; the code is on <a href="https://github.com/veiledproject/underneath-node">GitHub</a>.</span></p>
+{% endblock install %}
 {% block after %}
-    <p class="after"><span><b>One install.</b> Prebuilt for 11 platforms, nothing to compile.</span></p>
+    <p class="after"><span><b>Prebuilt.</b> For 11 platforms, nothing to compile.</span></p>
 {% endblock after %}
 {% block main %}
 <section class="wrap block reveal" id="code">
@@ -77,11 +82,11 @@
     <ol class="notes two reveal">
       <li data-pin="1">
         <h3>One agent</h3>
-        <p><code class="i">Agent</code> from <code class="i">underneath/https</code> is Node's own <code class="i">https.Agent</code>, so certificates, ALPN, keep-alive and session resumption work as in Node.js.</p>
+        <p><code class="i">Agent</code> from <code class="i">underneath/https</code> is an <code class="i">https.Agent</code> with TLS run by Node.js, so certificates, ALPN, keep-alive and session resumption work as in Node.js.</p>
       </li>
       <li data-pin="2">
         <h3>Passed as usual</h3>
-        <p>Give it where the library takes an agent. Node's own <code class="i">get</code> and <code class="i">request</code> come from <code class="i">underneath/http</code> and <code class="i">underneath/https</code> with it already set.</p>
+        <p>Give it where the library takes an agent. <code class="i">get</code> and <code class="i">request</code> from <code class="i">underneath/http</code> and <code class="i">underneath/https</code> make Node's own requests with it already set.</p>
       </li>
     </ol>
     <ol class="notes three reveal">
@@ -95,7 +100,7 @@
       </li>
       <li data-pin="3">
         <h3>Never every interface</h3>
-        <p>Express, Fastify, Koa and Hono serve the same way, through <code class="i">createServer</code>. A server listens on an onion address, loopback, a Unix socket or a named pipe, never on every interface of the machine.</p>
+        <p>Express, Fastify, Koa and Hono serve the same way, through <code class="i">createServer</code>. A server listens on an onion address, a private address of this machine, a Unix socket or a named pipe; with no host, on <code class="i">localhost</code>, never on every interface.</p>
       </li>
     </ol>
   </div>
@@ -205,7 +210,7 @@
         <dt>Node's defaults</dt>
         <dd><code class="i">useForDefaults()</code> sets Node's own global agents and the dispatcher plain <code class="i">fetch()</code> reads; <code class="i">restoreDefaults()</code> undoes it.</dd>
         <dt>The lock</dt>
-        <dd><code class="i">node --permission --allow-addons app.js</code>: Node's own network calls fail with <code class="i">ERR_ACCESS_DENIED</code>, and the package's still work.</dd>
+        <dd><code class="i">node --permission --allow-addons --allow-fs-read=. app.js</code>: Node's own network calls fail with <code class="i">ERR_ACCESS_DENIED</code>, and the package's still work.</dd>
         <dt>Checked in code</dt>
         <dd><code class="i">isNetworkLocked()</code>, and <code class="i">new Session({ requireLock: true })</code> refuses to start without the lock.</dd>
         <dt>Moving over</dt>
@@ -253,15 +258,21 @@
         <dt>No proof of work</dt>
         <dd>A server cannot ask its clients for proof of work, and a client cannot solve it, so an onion service that asks for it under attack may keep a connection waiting or fail it until the attack ends.</dd>
         <dt>Name lookups</dt>
-        <dd>Addresses (A and AAAA) and reverse lookups only; other types fail with <code class="i">ENOTIMP</code>.</dd>
+        <dd>Addresses (A and AAAA) and reverse lookups only; other types and <code class="i">lookupService</code> fail with <code class="i">ENOTIMP</code>, every <code class="i">ttl</code> is 0, and a resolver's servers cannot be set.</dd>
         <dt>Half-closes</dt>
         <dd>Through Tor, <code class="i">socket.end()</code> stops writing but tells the peer nothing.</dd>
         <dt>Socket options</dt>
         <dd><code class="i">setNoDelay</code> and <code class="i">setKeepAlive</code> do nothing through Tor.</dd>
         <dt>Every connection the session's</dt>
-        <dd>A <code class="i">createConnection</code> of your own is refused, and so are <code class="i">listen({ fd })</code> and <code class="i">listen(handle)</code>, which the gate never saw.</dd>
+        <dd>A <code class="i">createConnection</code> of your own is refused, and so are <code class="i">listen({ fd })</code> and <code class="i">listen(handle)</code>, which the gate never saw. Members that need Node's own socket handle, such as <code class="i">fd</code>, <code class="i">onread</code>, <code class="i">blockList</code> and <code class="i">cluster</code>'s shared listeners, are not offered.</dd>
         <dt>Mocks</dt>
-        <dd>nock does not intercept the package's connections; a <code class="i">TestSession</code> route takes its place.</dd>
+        <dd>nock answers requests of the package's <code class="i">http</code> and <code class="i">https</code> before they reach the session, and sees nothing of <code class="i">underneath/net</code> or <code class="i">tls</code>; a <code class="i">TestSession</code> route tests the exchange through the session.</dd>
+        <dt>A killed process</dt>
+        <dd>After <code class="i">SIGKILL</code> or a native crash, the Tor client's working files stay on disk on macOS and Windows until the next run. The package installs no signal handlers: handle <code class="i">SIGTERM</code> and <code class="i">SIGINT</code>.</dd>
+        <dt>Permissions</dt>
+        <dd>A Unix socket takes its permissions from the umask. On Windows, a named pipe lets every user on the machine connect, and key files are not checked for being private.</dd>
+        <dt>Bundlers</dt>
+        <dd>Leave <code class="i">underneath</code> out of a bundle, as an external package: it finds its native addon beside it at run time.</dd>
       </dl>
     </div>
   </div>
@@ -272,11 +283,17 @@
 <section class="wrap block call reveal" id="docs">
   <div class="kicker">Documentation</div>
   <h2>Go under.</h2>
-  <p class="sub">Linux, macOS and Windows. Node.js 22.19 or later on the 22 line, or 24 or later; the lock, 25 or later. MIT.</p>
-  {% include "partials/install.html" %}
-  <p class="sub"><code class="i">pnpm add underneath</code> and <code class="i">yarn add underneath</code> work the same way, Plug'n'Play included. The guide and the API reference come with the first release. Underneath for Node.js is built on <a href="/rust/">Underneath</a>, the networking library for Rust.</p>
+  <p class="sub">Linux, macOS and Windows. Node.js 22.19 or later on the 22 line, or 24 or later, tested on 22, 24 and 26; the lock, 25 or later. MIT.</p>
+  <p class="sub">Not on npm yet: the first release is in preparation. From it on, <code class="i">npm install underneath</code> installs it, and <code class="i">pnpm add underneath</code> and <code class="i">yarn add underneath</code> work the same way, Plug'n'Play included. The API reference comes with that release. Underneath for Node.js is built on <a href="/rust/">Underneath</a>, the networking library for Rust.</p>
+  <div class="links">
+    <a class="btn cut primary" href="https://github.com/veiledproject/underneath-node/blob/main/docs/README.md">Read the guide</a>
+    <a class="btn cut" href="https://github.com/veiledproject/underneath-node"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </div>
 </section>
 {% endblock main %}
+{% block foot_version %}
+    <p>Not released yet: expect the interface to change before 1.0.</p>
+{% endblock foot_version %}
 {% block foot_licence %}
-    <p>Underneath for Node.js is licensed under MIT.</p>
+    <p>Underneath for Node.js is licensed under MIT. Node.js is a trademark of the OpenJS Foundation.</p>
 {% endblock foot_licence %}
