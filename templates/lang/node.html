@@ -159,7 +159,7 @@
         <dt>http, https and http2</dt>
         <dd>HTTP/2 over TLS with ALPN, for <code class="i">http2.connect</code> and for <code class="i">fetch</code>.</dd>
         <dt>dns and dns/promises</dt>
-        <dd><code class="i">lookup</code>, <code class="i">resolve4</code>, <code class="i">resolve6</code> and <code class="i">Resolver</code>.</dd>
+        <dd><code class="i">lookup</code>, <code class="i">resolve4</code>, <code class="i">resolve6</code>, <code class="i">reverse</code> and <code class="i">Resolver</code>.</dd>
         <dt>Node's error codes</dt>
         <dd><code class="i">ECONNREFUSED</code>, <code class="i">ENOTFOUND</code>, <code class="i">EADDRINUSE</code>.</dd>
       </dl>
@@ -175,16 +175,21 @@
         <dd>Types built in.</dd>
         <dt>ES modules and CommonJS</dt>
         <dd>CommonJS loads it with <code class="i">require()</code>.</dd>
+        <dt>Where the host allows</dt>
+        <dd>Sessions with <code class="i">stateDir</code>, <code class="i">workDir</code> and an <code class="i">identity</code> of your own; <code class="i">suspend()</code>, <code class="i">resume()</code> and <code class="i">networkChanged()</code> for sleep and new networks.</dd>
       </dl>
     </div>
     <div class="group cut">
       <h3><span>03</span>Onion services</h3>
       <dl>
         <dt>Onion addresses</dt>
-        <dd>Listen on one with Node's own servers; make a key or read one.</dd>
+        <dd>Listen on one with Node's own servers; make, read, <code class="i">export()</code> or <code class="i">importKey()</code> its key.</dd>
+        <dt>A peer address per circuit</dt>
+        <dd><code class="i">clientAddresses: 'circuit'</code> gives each client circuit a <code class="i">remoteAddress</code> of its own, so rate limiters such as Express's work.</dd>
         <dt>Never every interface</dt>
         <dd>Loopback, Unix sockets and named pipes otherwise.</dd>
       </dl>
+      <p class="note">One client can open many circuits, so a limit by circuit slows a client but cannot bound one.</p>
     </div>
     <div class="group cut">
       <h3><span>04</span>Nothing else to install</h3>
@@ -221,7 +226,7 @@
         <dt>The lock's Node.js</dt>
         <dd>Node.js 25 or later; 22 and 24 have no network permission.</dd>
         <dt>Name lookups</dt>
-        <dd>A and AAAA records only; other types fail with <code class="i">ENOTIMP</code>.</dd>
+        <dd>Addresses (A and AAAA) and reverse lookups only; other types fail with <code class="i">ENOTIMP</code>.</dd>
         <dt>Socket options</dt>
         <dd><code class="i">setNoDelay</code> and <code class="i">setKeepAlive</code> do nothing through Tor.</dd>
       </dl>

@@ -148,6 +148,8 @@
         <dd><code class="i">Config::strict</code> refuses them all.</dd>
         <dt>Names you keep</dt>
         <dd>An address book and the hosts file, never looked up.</dd>
+        <dt>Lookups by address</dt>
+        <dd>Your own names first; a private address never goes to an exit.</dd>
         <dt>Circuits per handle</dt>
         <dd>Connections that must not be linked stay apart.</dd>
         <dt>Checked on the wire</dt>
@@ -165,6 +167,8 @@
         <dd>The items of <code class="i">tokio::net</code> and <code class="i">std::net</code>.</dd>
         <dt>Your stack on top</dt>
         <dd>tokio-rustls and hyper, unchanged.</dd>
+        <dt>A socket of the system's own</dt>
+        <dd><code class="i">io::system_socket</code>, for code that needs a descriptor.</dd>
         <dt>Any tokio runtime</dt>
         <dd>Or its own, through <code class="i">#[underneath::main]</code>.</dd>
       </dl>
@@ -173,13 +177,15 @@
       <h3><span>03</span>Onion services</h3>
       <dl>
         <dt>Onion addresses</dt>
-        <dd>Listen on one like any other address; keep or import its key.</dd>
+        <dd>Listen on one like any other address; keep, import or export its key.</dd>
         <dt>Client authorization</dt>
         <dd>Admit clients by key, and change them while running.</dd>
         <dt>Flood defences</dt>
         <dd>Rate limits, and proof of work with the <code class="i">proof-of-work</code> feature.</dd>
         <dt>Reachability</dt>
         <dd>Told when the address can be reached, and when lost.</dd>
+        <dt>Circuit addresses</dt>
+        <dd>Opt in, and each client circuit gets a peer address of its own for rate limits and logs; it says nothing about the client.</dd>
       </dl>
     </div>
     <div class="group cut">
@@ -191,6 +197,10 @@
         <dd>Only what a warm start needs, and one more for onion keys you keep.</dd>
         <dt>Little to read in it</dt>
         <dd>Sealed, padded, dated back, and expiring.</dd>
+        <dt>Sealed for an identity</dt>
+        <dd>The machine's, or one you give, which opens the kept keys on any machine.</dd>
+        <dt>Where the host allows</dt>
+        <dd>Folders you name for containers and serverless hosts, and sandboxes that start no programs.</dd>
         <dt>Or nothing at all</dt>
         <dd><code class="i">Keep::Nothing</code>, and <code class="i">purge</code>.</dd>
       </dl>
@@ -210,6 +220,8 @@
       <dl>
         <dt>Warm starts</dt>
         <dd>The next run connects sooner.</dd>
+        <dt>Sleep and network changes</dt>
+        <dd>Suspend and resume the client, and move to new circuits on a new network.</dd>
         <dt>Outlives an outdated build</dt>
         <dd>When the network requires what the build lacks, the client stops and says so; your process runs on.</dd>
         <dt>Every crate answered for</dt>
@@ -217,7 +229,7 @@
         <dt>Private test networks</dt>
         <dd>With the <code class="i">private-network</code> feature.</dd>
         <dt>Linux, macOS and Windows</dt>
-        <dd>{% if msrv %}Rust {{ msrv }} or later.{% else %}Stable Rust.{% endif %}</dd>
+        <dd>x86_64 and arm64, musl on Linux, and armv7, ppc64le and s390x under emulation, each tested in CI. {% if msrv %}Rust {{ msrv }} or later.{% else %}Stable Rust.{% endif %}</dd>
       </dl>
     </div>
   </div>
