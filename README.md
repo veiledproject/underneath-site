@@ -50,9 +50,6 @@ and built with [Zola](https://www.getzola.org/).
   An unlisted language's page is built, but stays out of the language
   switch, the root and the sitemap, and asks search engines not to
   index it.
-  Until its package is released, its `_index.md` sets `render = false`,
-  so the site carries nothing of it; remove that line to look at it
-  locally.
 - **Code samples are highlighted at build time**, from
   `content/<language>/samples/`. The lines a sample highlights are listed in its
   fence (`hl_lines`), and in Rust's Async sample and every Node.js sample
