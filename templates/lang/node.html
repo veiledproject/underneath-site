@@ -60,7 +60,7 @@
 
       <div class="panel three">
         {{ <sample of="node" name="onion" label="Onion code" /> }}
-        <p class="caption">Node's own <code class="i">http.Server</code>, with no public address and no open port. Clients reach it only through the network.</p>
+        <p class="caption">Node's own <code class="i">http.Server</code>, with no public address and no open port. Clients reach it only through the network. <code class="i">'listening'</code> fires once the address is published, which takes from seconds to minutes.</p>
       </div>
     </div>
 
@@ -71,7 +71,7 @@
       </li>
       <li data-pin="2">
         <h3>The same call</h3>
-        <p>The anonymity network client starts inside your process on first use. The server never learns where the program runs.</p>
+        <p>The anonymity network client starts inside your process on first use; the first connection waits a few seconds or more while it joins, and later runs start faster. The server never learns where the program runs.</p>
       </li>
     </ol>
     <ol class="notes two reveal">
@@ -160,6 +160,8 @@
         <dd>HTTP/2 over TLS with ALPN, for <code class="i">http2.connect</code> and for <code class="i">fetch</code>.</dd>
         <dt>dns and dns/promises</dt>
         <dd><code class="i">lookup</code>, <code class="i">resolve4</code>, <code class="i">resolve6</code>, <code class="i">reverse</code> and <code class="i">Resolver</code>.</dd>
+        <dt>Node's values</dt>
+        <dd><code class="i">tls.getCACertificates</code>, the <code class="i">DEFAULT_*</code> values, <code class="i">http.maxHeaderSize</code> and the dns constants.</dd>
         <dt>Node's error codes</dt>
         <dd><code class="i">ECONNREFUSED</code>, <code class="i">ENOTFOUND</code>, <code class="i">EADDRINUSE</code>.</dd>
       </dl>
@@ -174,7 +176,7 @@
         <dt>Frameworks</dt>
         <dd>Express, Fastify, Koa and Hono serve on an onion address through <code class="i">createServer</code>, not their own <code class="i">listen()</code>.</dd>
         <dt>TypeScript</dt>
-        <dd>Types built in.</dd>
+        <dd>Types built in. Code written for Node's modules compiles with only its imports changed: <code class="i">let s: net.Socket</code> works after <code class="i">import net from 'underneath/net'</code>.</dd>
         <dt>ES modules and CommonJS</dt>
         <dd>CommonJS loads it with <code class="i">require()</code>.</dd>
       </dl>
@@ -228,7 +230,7 @@
       <h3><span>06</span>Nothing else to install</h3>
       <dl>
         <dt>Prebuilt</dt>
-        <dd>Linux, macOS and Windows, on x64 and arm64 among others.</dd>
+        <dd>Linux with glibc 2.17 or later, or musl, macOS and Windows, on x64 and arm64 among others; armv7 on Node.js 22.</dd>
         <dt>No install script</dt>
         <dd>npm picks the addon for the platform, as an optional dependency.</dd>
         <dt>A clear failure</dt>
@@ -256,6 +258,8 @@
         <dd>Through Tor, <code class="i">socket.end()</code> stops writing but tells the peer nothing.</dd>
         <dt>Socket options</dt>
         <dd><code class="i">setNoDelay</code> and <code class="i">setKeepAlive</code> do nothing through Tor.</dd>
+        <dt>Every connection the session's</dt>
+        <dd>A <code class="i">createConnection</code> of your own is refused, and so are <code class="i">listen({ fd })</code> and <code class="i">listen(handle)</code>, which the gate never saw.</dd>
         <dt>Mocks</dt>
         <dd>nock does not intercept the package's connections; a <code class="i">TestSession</code> route takes its place.</dd>
       </dl>
@@ -268,9 +272,9 @@
 <section class="wrap block call reveal" id="docs">
   <div class="kicker">Documentation</div>
   <h2>Go under.</h2>
-  <p class="sub">Linux, macOS and Windows. Node.js 22.14 or later; the lock, 25 or later. MIT.</p>
+  <p class="sub">Linux, macOS and Windows. Node.js 22.19 or later on the 22 line, or 24 or later; the lock, 25 or later. MIT.</p>
   {% include "partials/install.html" %}
-  <p class="sub">The guide and the API reference come with the first release. Underneath for Node.js is built on <a href="/rust/">Underneath</a>, the networking library for Rust.</p>
+  <p class="sub"><code class="i">pnpm add underneath</code> and <code class="i">yarn add underneath</code> work the same way, Plug'n'Play included. The guide and the API reference come with the first release. Underneath for Node.js is built on <a href="/rust/">Underneath</a>, the networking library for Rust.</p>
 </section>
 {% endblock main %}
 {% block foot_licence %}
