@@ -13,8 +13,8 @@
  "codeRepository": "https://github.com/veiledproject/underneath",
  "programmingLanguage": "Rust",
  "runtimePlatform": "Linux, macOS, Windows",
- "version": "{{ version }}",
- "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
+{% if released %} "version": "{{ version }}",
+{% endif %} "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
  "keywords": ["Rust", "networking", "anonymity", "privacy", "security", "Tor"],
  "isPartOf": {"@type": "Organization", "name": "The Veiled Project", "url": "https://veiledproject.org/"}}
 </script>
@@ -30,7 +30,7 @@
     <p class="lede">Give your Rust program connections that never reveal where it runs: the servers it reaches don't learn it, and no single point along the way sees both ends. Write the networking code you already know. Your users install nothing else, configure no proxy and run no server.</p>
 {% endblock lede %}
 {% block after %}
-    <p class="after"><span><b>One line.</b> No daemon to start, no port to open.</span>{% if prerelease %} <span class="chip" title="Before 1.0, the interface may change.">Version {{ version }}</span>{% endif %}</p>
+    <p class="after"><span><b>One line.</b> No daemon to start, no port to open.</span>{% include "partials/version.html" %}</p>
 {% endblock after %}
 {% block main %}
 <section class="wrap block reveal" id="code">
@@ -250,10 +250,6 @@
   </div>
 </section>
 {% endblock main %}
-{% block foot_version %}
-{% if prerelease %}    <p>Version {{ version }}: expect the interface to change before 1.0.</p>
-{% endif %}
-{% endblock foot_version %}
 {% block foot_licence %}
     <p>Underneath is licensed under MIT or Apache-2.0, at your option; with the <code class="i">proof-of-work</code> feature, the build links LGPL-licensed dependencies. Its Tor client is Arti, the Tor Project's Tor client in Rust.</p>
 {% endblock foot_licence %}

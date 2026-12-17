@@ -35,13 +35,15 @@ and built with [Zola](https://www.getzola.org/).
 
 `zola build` writes the site to `public/`, which is never committed.
 
-- **Versions come from crates.io.** At build time the page reads
-  Underneath's record from crates.io: the latest stable release, and the
-  oldest Rust that release supports, from its `rust-version`. Underneath's
-  own Cargo.toml is the only place either is written. A failed read of
-  crates.io fails the build. Below 1.0 the page says the interface may
-  still change. Only the build reads crates.io; the page
-  itself loads nothing from another host.
+- **Versions come from the registries.** At build time each page reads
+  its package's record: Rust's from crates.io, with the latest stable
+  release and the oldest Rust it supports, from its `rust-version`, and
+  Node.js's from npm, with its `latest` release. The package's own
+  manifest is the only place either is written. A version below 0.1.0,
+  or none, shows the page as unreleased; below 1.0 the page says the
+  interface may still change. A failed read fails the build, so a page
+  never shows a state it could not check. Only the build reads the
+  registries; the page itself loads nothing from another host.
 - **One page per language.** Each language listed in `config.toml` has
   a page at `/<language>/` that extends `templates/base.html`, so every
   page shares the same bar, hero and footer. While only Rust is listed,

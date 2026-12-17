@@ -1,0 +1,5 @@
+{#- The release state beside the hero's line: unreleased below 0.1.0,
+    the version below 1.0, nothing from 1.0 on. -#}
+{%- if language and not released %} <span class="chip" title="Not on {{ language.registry }} yet: the first release is in preparation.">Unreleased</span>
+{%- elif prerelease %} <span class="chip" title="Before 1.0, the interface may change.">Version {{ version }}</span>
+{%- endif -%}

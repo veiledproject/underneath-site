@@ -15,10 +15,20 @@
 {%- set msrv = "" -%}
 {%- if language and language.registry == "crates.io" -%}
   {%- set record = load_data(url="https://crates.io/api/v1/crates/" ~ language.package, format="json", headers=["User-Agent=underneath-site build (https://underneath.dev)"]) -%}
-  {%- set_global version = record.crate.max_stable_version | default(value=record.crate.newest_version) -%}
-  {%- for v in record.versions -%}{%- if v.num == version -%}{%- set_global msrv = v.rust_version -%}{%- endif -%}{%- endfor -%}
+  {%- set_global version = record.crate.max_stable_version | default(value=record.crate.newest_version) | default(value="") -%}
+  {%- for v in record.versions -%}{%- if v.num == version -%}{%- set_global msrv = v.rust_version | default(value="") -%}{%- endif -%}{%- endfor -%}
+{%- elif language and language.registry == "npm" -%}
+  {%- set record = load_data(url="https://registry.npmjs.org/" ~ language.package, format="json", headers=["User-Agent=underneath-site build (https://underneath.dev)"]) -%}
+  {%- if record["dist-tags"] -%}{%- set_global version = record["dist-tags"].latest | default(value="") -%}{%- endif -%}
 {%- endif -%}
-{%- set prerelease = version and (version | split(pat=".") | first) == "0" -%}
+{#- A release is 0.1.0 or later. Anything below it, such as a name held
+    with 0.0.1, or no version at all, is shown as unreleased; below 1.0
+    the interface may still change. -#}
+{%- set parts = version | split(pat=".") -%}
+{%- set major = parts | first | int(default=0) -%}
+{%- set minor = parts | nth(n=1) | default(value="0") | int(default=0) -%}
+{%- set released = version and (major > 0 or minor > 0) -%}
+{%- set prerelease = released and major == 0 -%}
 {#- While the root shows a language's page, that page's own address
     points search engines to the root. -#}
 {%- if language and config.extra.root == language.slug -%}
@@ -118,7 +128,13 @@
     <div class="runes"><span role="img" title="undir · under" aria-label="undir · under">ᚢᚾᛏᛁᚱ</span></div>
     <p>Underneath is part of <a href="https://veiledproject.org">the Veiled Project</a>.</p>
     <p>Connects through <a href="https://www.torproject.org">the Tor network</a>.</p>
-{% block foot_version %}{% endblock foot_version %}
+{% block foot_version %}
+{%- if language and not released %}
+    <p>Not released yet on {{ language.registry }}: expect the interface to change before 1.0.</p>
+{%- elif prerelease %}
+    <p>Version {{ version }}: expect the interface to change before 1.0.</p>
+{%- endif %}
+{% endblock foot_version %}
   </div>
   <div>
 {% block foot_licence %}{% endblock foot_licence %}

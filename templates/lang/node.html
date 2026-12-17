@@ -27,13 +27,8 @@
 {% block lede %}
     <p class="lede">Give your Node.js program connections that never reveal where it runs: the servers it reaches don't learn it, and no single point along the way sees both ends. Keep Node's own net, tls, http, dns and fetch, mostly by changing an import. Nothing else to install: no compiler, no daemon, no proxy.</p>
 {% endblock lede %}
-{#- Until the first release on npm, the install line says so in place of
-    a command: npm holds only a placeholder under the name. -#}
-{% block install %}
-    <p class="after"><span><b>Not on npm yet.</b> The first release is in preparation; the code is on <a href="https://github.com/veiledproject/underneath-node">GitHub</a>.</span></p>
-{% endblock install %}
 {% block after %}
-    <p class="after"><span><b>Prebuilt.</b> For 11 platforms, nothing to compile.</span></p>
+    <p class="after"><span><b>One install.</b> Prebuilt for 11 platforms, nothing to compile.</span>{% include "partials/version.html" %}</p>
 {% endblock after %}
 {% block main %}
 <section class="wrap block reveal" id="code">
@@ -107,8 +102,8 @@
 
   <div class="diffs reveal">
     <div class="diff cut">
-      <header>fetch <b>Node.js</b></header>
-      <pre tabindex="0" role="region" aria-label="fetch changes"><code><span class="ln add"><span class="k">import</span> { <span class="f">fetch</span> } <span class="k">from</span> <span class="s">'underneath'</span>;</span><span class="ln"> </span><span class="ln"><span class="k">const</span> response = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">'https://example.com/'</span>);</span></code></pre>
+      <header>HTTPS <b>node:https</b></header>
+      <pre tabindex="0" role="region" aria-label="HTTPS changes"><code><span class="ln del"><span class="k">import</span> https <span class="k">from</span> <span class="s">'node:https'</span>;</span><span class="ln add"><span class="k">import</span> https <span class="k">from</span> <span class="s">'underneath/https'</span>;</span><span class="ln"> </span><span class="ln"><span class="k">const</span> request = https.<span class="f">get</span>(<span class="s">'https://example.com/'</span>);</span></code></pre>
     </div>
     <div class="diff cut">
       <header>Sockets <b>node:net</b></header>
@@ -242,37 +237,65 @@
         <dd>A missing addon fails with <code class="i">ERR_UNDERNEATH_BINARY</code> and the command that fixes it.</dd>
       </dl>
     </div>
-    <div class="group cut">
+    <div class="group cut wide">
       <h3><span>07</span>Limits</h3>
       <dl>
-        <dt>The path, not the content</dt>
-        <dd>Tor protects where the program is, not what it sends; use TLS for anything that should stay private.</dd>
-        <dt>Before the switch</dt>
-        <dd>Node's <code class="i">http.request</code> without the package's agent, and plain <code class="i">fetch()</code>, use Node's own networking until <code class="i">useForDefaults()</code>.</dd>
-        <dt>What the switch covers</dt>
-        <dd>Node's http, https and <code class="i">fetch()</code> defaults, not <code class="i">net</code>, <code class="i">tls</code> or <code class="i">dns</code>, nor code that passes its own agent.</dd>
-        <dt>The lock's Node.js</dt>
-        <dd>Node.js 25 or later; 22 and 24 have no network permission.</dd>
-        <dt>No UDP through Tor</dt>
-        <dd><code class="i">underneath/dgram</code> reaches private addresses only, with no broadcast or multicast.</dd>
-        <dt>No proof of work</dt>
-        <dd>A server cannot ask its clients for proof of work, and a client cannot solve it, so an onion service that asks for it under attack may keep a connection waiting or fail it until the attack ends.</dd>
-        <dt>Name lookups</dt>
-        <dd>Addresses (A and AAAA) and reverse lookups only; other types and <code class="i">lookupService</code> fail with <code class="i">ENOTIMP</code>, every <code class="i">ttl</code> is 0, and a resolver's servers cannot be set.</dd>
-        <dt>Half-closes</dt>
-        <dd>Through Tor, <code class="i">socket.end()</code> stops writing but tells the peer nothing.</dd>
-        <dt>Socket options</dt>
-        <dd><code class="i">setNoDelay</code> and <code class="i">setKeepAlive</code> do nothing through Tor.</dd>
-        <dt>Every connection the session's</dt>
-        <dd>A <code class="i">createConnection</code> of your own is refused, and so are <code class="i">listen({ fd })</code> and <code class="i">listen(handle)</code>, which the gate never saw. Members that need Node's own socket handle, such as <code class="i">fd</code>, <code class="i">onread</code>, <code class="i">blockList</code> and <code class="i">cluster</code>'s shared listeners, are not offered.</dd>
-        <dt>Mocks</dt>
-        <dd>nock answers requests of the package's <code class="i">http</code> and <code class="i">https</code> before they reach the session, and sees nothing of <code class="i">underneath/net</code> or <code class="i">tls</code>; a <code class="i">TestSession</code> route tests the exchange through the session.</dd>
-        <dt>A killed process</dt>
-        <dd>After <code class="i">SIGKILL</code> or a native crash, the Tor client's working files stay on disk on macOS and Windows until the next run. The package installs no signal handlers: handle <code class="i">SIGTERM</code> and <code class="i">SIGINT</code>.</dd>
-        <dt>Permissions</dt>
-        <dd>A Unix socket takes its permissions from the umask. On Windows, a named pipe lets every user on the machine connect, and key files are not checked for being private.</dd>
-        <dt>Bundlers</dt>
-        <dd>Leave <code class="i">underneath</code> out of a bundle, as an external package: it finds its native addon beside it at run time.</dd>
+        <div>
+          <dt>The path, not the content</dt>
+          <dd>Tor protects where the program is, not what it sends; use TLS for anything that should stay private.</dd>
+        </div>
+        <div>
+          <dt>Before the switch</dt>
+          <dd>Node's <code class="i">http.request</code> without the package's agent, and plain <code class="i">fetch()</code>, use Node's own networking until <code class="i">useForDefaults()</code>.</dd>
+        </div>
+        <div>
+          <dt>What the switch covers</dt>
+          <dd>Node's http, https and <code class="i">fetch()</code> defaults, not <code class="i">net</code>, <code class="i">tls</code> or <code class="i">dns</code>, nor code that passes its own agent.</dd>
+        </div>
+        <div>
+          <dt>The lock's Node.js</dt>
+          <dd>Node.js 25 or later; 22 and 24 have no network permission.</dd>
+        </div>
+        <div>
+          <dt>No UDP through Tor</dt>
+          <dd><code class="i">underneath/dgram</code> reaches private addresses only, with no broadcast or multicast.</dd>
+        </div>
+        <div>
+          <dt>No proof of work</dt>
+          <dd>A server cannot ask its clients for proof of work, and a client cannot solve it, so an onion service that asks for it under attack may keep a connection waiting or fail it until the attack ends.</dd>
+        </div>
+        <div>
+          <dt>Name lookups</dt>
+          <dd>Addresses (A and AAAA) and reverse lookups only; other types and <code class="i">lookupService</code> fail with <code class="i">ENOTIMP</code>, every <code class="i">ttl</code> is 0, and a resolver's servers cannot be set.</dd>
+        </div>
+        <div>
+          <dt>Half-closes</dt>
+          <dd>Through Tor, <code class="i">socket.end()</code> stops writing but tells the peer nothing.</dd>
+        </div>
+        <div>
+          <dt>Socket options</dt>
+          <dd><code class="i">setNoDelay</code> and <code class="i">setKeepAlive</code> do nothing through Tor.</dd>
+        </div>
+        <div>
+          <dt>Every connection the session's</dt>
+          <dd>A <code class="i">createConnection</code> of your own is refused, and so are <code class="i">listen({ fd })</code> and <code class="i">listen(handle)</code>, which the gate never saw. Members that need Node's own socket handle, such as <code class="i">fd</code>, <code class="i">onread</code>, <code class="i">blockList</code> and <code class="i">cluster</code>'s shared listeners, are not offered.</dd>
+        </div>
+        <div>
+          <dt>Mocks</dt>
+          <dd>nock answers requests of the package's <code class="i">http</code> and <code class="i">https</code> before they reach the session, and sees nothing of <code class="i">underneath/net</code> or <code class="i">tls</code>; a <code class="i">TestSession</code> route tests the exchange through the session.</dd>
+        </div>
+        <div>
+          <dt>A killed process</dt>
+          <dd>After <code class="i">SIGKILL</code> or a native crash, the Tor client's working files stay on disk on macOS and Windows until the next run. The package installs no signal handlers: handle <code class="i">SIGTERM</code> and <code class="i">SIGINT</code>.</dd>
+        </div>
+        <div>
+          <dt>Permissions</dt>
+          <dd>A Unix socket takes its permissions from the umask. On Windows, a named pipe lets every user on the machine connect, and key files are not checked for being private.</dd>
+        </div>
+        <div>
+          <dt>Bundlers</dt>
+          <dd>Leave <code class="i">underneath</code> out of a bundle, as an external package: it finds its native addon beside it at run time.</dd>
+        </div>
       </dl>
     </div>
   </div>
@@ -284,16 +307,14 @@
   <div class="kicker">Documentation</div>
   <h2>Go under.</h2>
   <p class="sub">Linux, macOS and Windows. Node.js 22.19 or later on the 22 line, or 24 or later, tested on 22, 24 and 26; the lock, 25 or later. MIT.</p>
-  <p class="sub">Not on npm yet: the first release is in preparation. From it on, <code class="i">npm install underneath</code> installs it, and <code class="i">pnpm add underneath</code> and <code class="i">yarn add underneath</code> work the same way, Plug'n'Play included. The API reference comes with that release. Underneath for Node.js is built on <a href="/rust/">Underneath</a>, the networking library for Rust.</p>
+  {% include "partials/install.html" %}
+  <p class="sub"><code class="i">pnpm add underneath</code> and <code class="i">yarn add underneath</code> work the same way, Plug'n'Play included.{% if not released %} Not on npm yet: the first release, and its API reference, are in preparation.{% endif %} Underneath for Node.js is built on <a href="/rust/">Underneath</a>, the networking library for Rust.</p>
   <div class="links">
     <a class="btn cut primary" href="https://github.com/veiledproject/underneath-node/blob/main/docs/README.md">Read the guide</a>
     <a class="btn cut" href="https://github.com/veiledproject/underneath-node"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
   </div>
 </section>
 {% endblock main %}
-{% block foot_version %}
-    <p>Not released yet: expect the interface to change before 1.0.</p>
-{% endblock foot_version %}
 {% block foot_licence %}
     <p>Underneath for Node.js is licensed under MIT. Node.js is a trademark of the OpenJS Foundation.</p>
 {% endblock foot_licence %}
