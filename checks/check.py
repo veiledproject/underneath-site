@@ -18,6 +18,13 @@ given) and opens no connection. For each HTML file it checks that:
 - the page declares its language and has a title;
 - nothing of a template is left unfilled: no `{{`, `{%` or `{#`.
 
+It also reads every CSS and JavaScript file: no stylesheet loads from
+another host by url() or @import, and no script fetches anything.
+
+A folder listed in `checks/generated.txt`, one path of the built site per
+line, holds pages another tool wrote, such as an API reference. Its pages
+are checked only for what they load: the rest is the generating tool's.
+
 It exits with status 1 and lists the problems if any check fails.
 """
 
@@ -28,6 +35,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+GENERATED = ROOT / "checks" / "generated.txt"
 UNFILLED = re.compile(r"\{[{%#]")
 
 # Elements that have no closing tag, in HTML and in inline SVG.
@@ -115,14 +123,43 @@ def external(url):
     return bool(parts.scheme or parts.netloc) or url.startswith("//")
 
 
-def check(path):
+def css_problems(css, inline):
+    """What a stylesheet loads from another host. A page's own styles
+    import nothing; a stylesheet file may import one of the site's."""
+    problems = []
+    for url in re.findall(r"url\(\s*['\"]?([^'\")]+)", css):
+        if external(url):
+            problems.append(f"CSS url() loads from another host: {url[:80]}")
+    if inline and "@import" in css:
+        problems.append("CSS uses @import")
+    for url in re.findall(r"@import\s+(?:url\(\s*)?['\"]?([^'\")\s;]+)", css):
+        if external(url):
+            problems.append(f"CSS @import loads from another host: {url[:80]}")
+    return problems
+
+
+def script_problems(script):
+    return [f"a script fetches with {found.strip()}" for found in FETCHES.findall(script)]
+
+
+def check(path, generated=False):
     text = path.read_text(encoding="utf-8")
     page = Page()
     page.feed(text)
     page.close()
-    problems = list(page.problems)
     name = path.relative_to(SITE)
+    problems = []
+    for tag, attr, url in page.loads:
+        if external(url):
+            problems.append(f"<{tag} {attr}> loads from another host: {url[:80]}")
+    for css in page.styles:
+        problems += css_problems(css, inline=True)
+    for script in page.scripts:
+        problems += script_problems(script)
+    if generated:
+        return [f"{name}: {p}" for p in problems]
 
+    problems += page.problems
     for tag, pos in page.open:
         problems.append(f"line {pos[0]}: <{tag}> is never closed")
     for dup in sorted({i for i in page.ids if page.ids.count(i) > 1}):
@@ -142,21 +179,9 @@ def check(path):
             if not target.exists():
                 problems.append(f"line {pos[0]}: {href} names no file in the built site")
 
-    for tag, attr, url in page.loads:
-        if external(url):
-            problems.append(f"<{tag} {attr}> loads from another host: {url[:80]}")
-    for css in page.styles:
-        for url in re.findall(r"url\(\s*['\"]?([^'\")]+)", css):
-            if external(url):
-                problems.append(f"CSS url() loads from another host: {url[:80]}")
-        if "@import" in css:
-            problems.append("CSS uses @import")
     for line_no, line in enumerate(text.splitlines(), 1):
         if UNFILLED.search(line):
             problems.append(f"line {line_no}: a template marker is left unfilled")
-    for script in page.scripts:
-        for found in FETCHES.findall(script):
-            problems.append(f"a script fetches with {found.strip()}")
 
     return [f"{name}: {p}" for p in problems]
 
@@ -167,8 +192,23 @@ def main():
     if not SITE.is_dir():
         print(f"{SITE} does not exist: run `zola build` first")
         return 1
+    generated = []
+    if GENERATED.is_file():
+        for line in GENERATED.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                generated.append((SITE / line.strip().strip("/")).resolve())
+
+    def is_generated(path):
+        return any(path == folder or folder in path.parents for folder in generated)
+
     pages = sorted(SITE.rglob("*.html"))
-    problems = [p for page in pages for p in check(page)]
+    problems = [p for page in pages for p in check(page, is_generated(page))]
+    for path in sorted(SITE.rglob("*.css")):
+        found = css_problems(path.read_text(encoding="utf-8"), inline=False)
+        problems += [f"{path.relative_to(SITE)}: {p}" for p in found]
+    for path in sorted(SITE.rglob("*.js")):
+        found = script_problems(path.read_text(encoding="utf-8"))
+        problems += [f"{path.relative_to(SITE)}: {p}" for p in found]
     for problem in problems:
         print(problem)
     print(f"{len(pages)} pages checked, {len(problems)} problems")
