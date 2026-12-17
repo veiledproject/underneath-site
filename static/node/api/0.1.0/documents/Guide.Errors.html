@@ -1,0 +1,392 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Errors | underneath</title><meta name="description" content="Documentation for underneath"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">underneath</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="Guide.html">Guide</a></li>
+<li><a href="" aria-current="page">Errors</a></li></ul></div>
+<div class="tsd-panel tsd-typography"><h1 id="errors" class="tsd-anchor-link">Errors<a href="#errors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>Errors are <code>Error</code>s with a <code>code</code>, as Node's own are, and code branches on
+the <code>code</code>, never on the message. Where Node.js would set them, an error
+also has <code>syscall</code>, <code>hostname</code>, <code>address</code>, <code>port</code> or <code>path</code>:</p>
+<pre><code class="text">Error: connect ECONNREFUSED example.com:80
+  code: &#39;ECONNREFUSED&#39;, syscall: &#39;connect&#39;, address: &#39;example.com&#39;, port: 80
+</code><button type="button">Copy</button></pre>
+
+<p>Where the failure is one Node.js knows, the code is Node's own, so code
+written for <code>node:net</code> handles it unchanged. Failures that only Tor or
+the package can have use codes of the form <code>ERR_UNDERNEATH_*</code>.</p>
+<h2 id="handling-errors" class="tsd-anchor-link">Handling errors<a href="#handling-errors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>A socket emits its error as <code>'error'</code>; a promise rejects with it; a
+callback gets it first:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">TestSession</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath/testing&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">connect</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath/net&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">TestSession</span><span class="hl-1">({ </span><span class="hl-4">routes:</span><span class="hl-1"> { </span><span class="hl-2">&#39;api.example.com:80&#39;</span><span class="hl-4">:</span><span class="hl-1"> (</span><span class="hl-4">socket</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">socket</span><span class="hl-1">.</span><span class="hl-0">end</span><span class="hl-1">() } });</span><br/><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">failNext</span><span class="hl-1">({ </span><span class="hl-4">kind:</span><span class="hl-1"> </span><span class="hl-2">&#39;timeout&#39;</span><span class="hl-1"> });</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">socket</span><span class="hl-1"> = </span><span class="hl-0">connect</span><span class="hl-1">({ </span><span class="hl-4">host:</span><span class="hl-1"> </span><span class="hl-2">&#39;api.example.com&#39;</span><span class="hl-1">, </span><span class="hl-4">port:</span><span class="hl-1"> </span><span class="hl-7">80</span><span class="hl-1">, </span><span class="hl-4">session</span><span class="hl-1"> });</span><br/><span class="hl-4">socket</span><span class="hl-1">.</span><span class="hl-0">on</span><span class="hl-1">(</span><span class="hl-2">&#39;error&#39;</span><span class="hl-1">, (</span><span class="hl-4">error</span><span class="hl-1">: </span><span class="hl-11">NodeJS</span><span class="hl-1">.</span><span class="hl-11">ErrnoException</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> {</span><br/><span class="hl-1">  </span><span class="hl-3">switch</span><span class="hl-1"> (</span><span class="hl-4">error</span><span class="hl-1">.</span><span class="hl-4">code</span><span class="hl-1">) {</span><br/><span class="hl-1">    </span><span class="hl-3">case</span><span class="hl-1"> </span><span class="hl-2">&#39;ECONNREFUSED&#39;</span><span class="hl-1">:</span><br/><span class="hl-1">    </span><span class="hl-3">case</span><span class="hl-1"> </span><span class="hl-2">&#39;ETIMEDOUT&#39;</span><span class="hl-1">:</span><br/><span class="hl-1">    </span><span class="hl-3">case</span><span class="hl-1"> </span><span class="hl-2">&#39;EHOSTUNREACH&#39;</span><span class="hl-1">:</span><br/><span class="hl-1">    </span><span class="hl-3">case</span><span class="hl-1"> </span><span class="hl-2">&#39;ERR_UNDERNEATH_TOR_UNREACHABLE&#39;</span><span class="hl-1">:</span><br/><span class="hl-1">      </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">warn</span><span class="hl-1">(</span><span class="hl-2">`</span><span class="hl-5">${</span><span class="hl-4">error</span><span class="hl-10">.</span><span class="hl-4">code</span><span class="hl-5">}</span><span class="hl-2">: try again later`</span><span class="hl-1">);</span><br/><span class="hl-1">      </span><span class="hl-3">break</span><span class="hl-1">;</span><br/><span class="hl-1">    </span><span class="hl-3">case</span><span class="hl-1"> </span><span class="hl-2">&#39;ENOTFOUND&#39;</span><span class="hl-1">:</span><br/><span class="hl-1">      </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">error</span><span class="hl-1">(</span><span class="hl-2">`no such host: </span><span class="hl-5">${</span><span class="hl-4">error</span><span class="hl-10">.</span><span class="hl-4">message</span><span class="hl-5">}</span><span class="hl-2">`</span><span class="hl-1">);</span><br/><span class="hl-1">      </span><span class="hl-3">break</span><span class="hl-1">;</span><br/><span class="hl-1">    </span><span class="hl-3">default</span><span class="hl-1">:</span><br/><span class="hl-1">      </span><span class="hl-3">throw</span><span class="hl-1"> </span><span class="hl-4">error</span><span class="hl-1">;</span><br/><span class="hl-1">  }</span><br/><span class="hl-1">});</span>
+</code><button type="button">Copy</button></pre>
+
+<p><code>fetch</code> follows the standard: a request that fails before a response
+rejects with a <code>TypeError</code> whose message is <code>fetch failed</code>, and the
+package's error is its <code>cause</code>. A request whose <code>signal</code> is aborted
+rejects with the signal's reason instead, an <code>AbortError</code> unless the
+signal gave another:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">fetch</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">TestSession</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath/testing&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">TestSession</span><span class="hl-1">();</span><br/><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">failNext</span><span class="hl-1">({ </span><span class="hl-4">kind:</span><span class="hl-1"> </span><span class="hl-2">&#39;notFound&#39;</span><span class="hl-1"> });</span><br/><br/><span class="hl-3">try</span><span class="hl-1"> {</span><br/><span class="hl-1">  </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">fetch</span><span class="hl-1">(</span><span class="hl-2">&#39;https://no-such-host.example.com/&#39;</span><span class="hl-1">, { </span><span class="hl-4">session</span><span class="hl-1"> });</span><br/><span class="hl-1">} </span><span class="hl-3">catch</span><span class="hl-1"> (</span><span class="hl-4">error</span><span class="hl-1">) {</span><br/><span class="hl-1">  </span><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">cause</span><span class="hl-1"> = (</span><span class="hl-4">error</span><span class="hl-1"> </span><span class="hl-3">as</span><span class="hl-1"> </span><span class="hl-11">Error</span><span class="hl-1">).</span><span class="hl-4">cause</span><span class="hl-1"> </span><span class="hl-3">as</span><span class="hl-1"> </span><span class="hl-11">NodeJS</span><span class="hl-1">.</span><span class="hl-11">ErrnoException</span><span class="hl-1"> | </span><span class="hl-11">undefined</span><span class="hl-1">;</span><br/><span class="hl-1">  </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-4">cause</span><span class="hl-1">?.</span><span class="hl-4">code</span><span class="hl-1">); </span><span class="hl-9">// &#39;ENOTFOUND&#39;</span><br/><span class="hl-1">}</span>
+</code><button type="button">Copy</button></pre>
+
+<p>A connection that takes longer than the dispatcher's <code>connectTimeout</code>,
+10 seconds by default, fails <code>fetch</code> with a <code>cause</code> whose code is
+undici's <code>UND_ERR_CONNECT_TIMEOUT</code>. The time counts once the session has
+started, so joining the Tor network does not use it up; give a
+<a href="Guide.Moving_code_over.html"><code>Dispatcher</code></a> a longer <code>connectTimeout</code>
+for slow destinations.</p>
+<h2 id="nodes-codes" class="tsd-anchor-link">Node's codes<a href="#nodes-codes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>These are the codes of Node's own modules, used with the same meaning.</p>
+<h3 id="connections" class="tsd-anchor-link">Connections<a href="#connections" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ECONNREFUSED</code></td>
+<td>The destination refused the connection, or the exit relay would not connect to that address or port.</td>
+</tr>
+<tr>
+<td><code>ETIMEDOUT</code></td>
+<td>The connection through Tor took too long: the destination, or the relay that connects to it, did not answer in time.</td>
+</tr>
+<tr>
+<td><code>ENOTFOUND</code></td>
+<td>The name does not exist: the exit relay found no address for it. A lookup fails with it too when the name has no address of the family asked for.</td>
+</tr>
+<tr>
+<td><code>EAI_AGAIN</code></td>
+<td>The name could not be looked up through Tor, for another reason than its not existing. Trying again may succeed.</td>
+</tr>
+<tr>
+<td><code>ECONNRESET</code></td>
+<td>The connection was reset, by its destination or because its path through the Tor network closed.</td>
+</tr>
+<tr>
+<td><code>EHOSTUNREACH</code></td>
+<td>This client could not build a path through the Tor network. The destination was never asked; trying again later, or on another network, may succeed.</td>
+</tr>
+<tr>
+<td><code>EINVAL</code></td>
+<td>The destination is no address to connect to, such as <code>0.0.0.0</code>, a multicast or broadcast address, or a host that is not a valid name.</td>
+</tr>
+</tbody>
+</table>
+<p>A direct connection, to a private address, a Unix socket or a named pipe,
+fails with the system's code, as in <code>node:net</code>: <code>ENOENT</code> for a Unix socket
+that does not exist, <code>EACCES</code>, <code>EADDRINUSE</code>, <code>EADDRNOTAVAIL</code>, <code>EPIPE</code> and
+so on. So do the files of the session's state: <code>keepOnionKey()</code> fails
+with <code>EDQUOT</code> when 64 keys are kept already, and <code>purge()</code> with <code>EACCES</code>
+for a folder that does not belong to the user alone.</p>
+<h3 id="lookups" class="tsd-anchor-link">Lookups<a href="#lookups" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ENOTFOUND</code></td>
+<td>The name has no address.</td>
+</tr>
+<tr>
+<td><code>ENODATA</code></td>
+<td><code>resolve4</code> or <code>resolve6</code> found no address of that family.</td>
+</tr>
+<tr>
+<td><code>ENOTIMP</code></td>
+<td>A record type other than <code>A</code> and <code>AAAA</code>, or <code>lookupService</code>: Tor looks up addresses alone.</td>
+</tr>
+<tr>
+<td><code>ECANCELLED</code></td>
+<td><code>resolver.cancel()</code> was called.</td>
+</tr>
+<tr>
+<td><code>EINVAL</code></td>
+<td><code>reverse</code> was given something that is not an IP address.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="arguments-and-state" class="tsd-anchor-link">Arguments and state<a href="#arguments-and-state" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ERR_INVALID_ARG_TYPE</code></td>
+<td>An argument or option is of the wrong type.</td>
+</tr>
+<tr>
+<td><code>ERR_INVALID_ARG_VALUE</code></td>
+<td>An argument or option has a value that cannot be used.</td>
+</tr>
+<tr>
+<td><code>ERR_OUT_OF_RANGE</code></td>
+<td>A number or a list is outside the range allowed.</td>
+</tr>
+<tr>
+<td><code>ERR_MISSING_ARGS</code></td>
+<td><code>connect()</code> was called with neither a port nor a path.</td>
+</tr>
+<tr>
+<td><code>ERR_SOCKET_BAD_PORT</code></td>
+<td>A port is not a whole number from 0 to 65535.</td>
+</tr>
+<tr>
+<td><code>ERR_SOCKET_CONNECTING</code></td>
+<td><code>socket.connect()</code> was called on a socket that is connecting or connected.</td>
+</tr>
+<tr>
+<td><code>ERR_SOCKET_CLOSED</code></td>
+<td>The socket is destroyed.</td>
+</tr>
+<tr>
+<td><code>ERR_SERVER_ALREADY_LISTEN</code></td>
+<td><code>server.listen()</code> was called again without closing.</td>
+</tr>
+<tr>
+<td><code>ERR_SERVER_NOT_RUNNING</code></td>
+<td><code>server.close()</code> or <code>setClientAuth()</code> on a server that does not listen.</td>
+</tr>
+<tr>
+<td><code>ABORT_ERR</code></td>
+<td>The <code>signal</code> given was aborted. The error's <code>name</code> is <code>'AbortError'</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="datagrams" class="tsd-anchor-link">Datagrams<a href="#datagrams" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><code>underneath/dgram</code> uses the codes of <code>node:dgram</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ERR_SOCKET_BAD_TYPE</code></td>
+<td><code>createSocket()</code> was given a type other than <code>'udp4'</code> and <code>'udp6'</code>.</td>
+</tr>
+<tr>
+<td><code>ERR_SOCKET_ALREADY_BOUND</code></td>
+<td><code>bind()</code> was called on a socket that is bound or binding.</td>
+</tr>
+<tr>
+<td><code>ERR_SOCKET_DGRAM_IS_CONNECTED</code></td>
+<td><code>connect()</code> on a connected socket, or <code>send()</code> with an address on one.</td>
+</tr>
+<tr>
+<td><code>ERR_SOCKET_DGRAM_NOT_CONNECTED</code></td>
+<td><code>disconnect()</code> or <code>remoteAddress()</code> on a socket that is not connected.</td>
+</tr>
+<tr>
+<td><code>ERR_SOCKET_DGRAM_NOT_RUNNING</code></td>
+<td>The socket is closed.</td>
+</tr>
+<tr>
+<td><code>ERR_SOCKET_BAD_BUFFER_SIZE</code></td>
+<td>A buffer size is not a whole number.</td>
+</tr>
+<tr>
+<td><code>ERR_SOCKET_BUFFER_SIZE</code></td>
+<td>A buffer size was set or read before the socket is bound.</td>
+</tr>
+<tr>
+<td><code>ERR_BUFFER_OUT_OF_BOUNDS</code></td>
+<td>The offset and length given to <code>send()</code> fall outside the buffer.</td>
+</tr>
+<tr>
+<td><code>EMSGSIZE</code></td>
+<td>A datagram is larger than UDP can carry.</td>
+</tr>
+<tr>
+<td><code>EBADF</code></td>
+<td>A member that needs the bound socket, such as <code>address()</code>, was called before it.</td>
+</tr>
+</tbody>
+</table>
+<p>Argument errors are thrown at once, as Node.js throws them, except those
+of <code>listen()</code>'s <code>onion</code> option, which come as the server's <code>'error'</code>. The
+others come as the call's error.</p>
+<p>Under <a href="Guide.The_three_levels_of_protection.html#the-lock-chosen-at-launch">the lock</a>, Node.js itself
+fails its own network calls with <code>ERR_ACCESS_DENIED</code>. The package's calls
+never fail with it.</p>
+<h2 id="the-packages-codes" class="tsd-anchor-link">The package's codes<a href="#the-packages-codes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ERR_UNDERNEATH_REFUSED</code></td>
+<td>The session's gate refused something that would have gone outside Tor. The error's <code>exposure</code> says what: <code>'loopback'</code>, <code>'localNetwork'</code> and so on.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_TOR_UNREACHABLE</code></td>
+<td>The session could not connect to the Tor network. A later call tries again. Once the session has been connected, its <code>'offline'</code> event says why it lost it.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_CLOSED</code></td>
+<td>The session is closed.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_NOT_LOCKED</code></td>
+<td>The session has <code>requireLock</code>, and Node's permission model does not lock Node's networking.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_SESSION_OPEN</code></td>
+<td><code>purge()</code> was called for a name whose session is open in this process.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_SESSION_CONFLICT</code></td>
+<td>A session of the same name is open in this process with other options.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_OBSOLETE</code></td>
+<td>The Tor network no longer accepts this release. Connections through Tor fail until the package is updated; direct connections continue.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_LOCAL_NAME</code></td>
+<td>The name belongs to this machine or its network, such as <code>printer</code> or <code>nas.local</code>, and neither the session's <code>hosts</code>, <code>setHost()</code> nor the hosts file gives it an address. It is never sent to a relay.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_INVALID_ADDRESS</code></td>
+<td>The Tor client refused the destination as one it cannot reach through Tor.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_INVALID_CONFIG</code></td>
+<td>The session's options cannot be used, such as a name that is not a plain file name. The message says what is wrong.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_WORKING_DIR</code></td>
+<td>The session's working folder could not be made.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_INVALID_ONION</code></td>
+<td>The name ends in <code>.onion</code> but is not a valid onion address.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_ONION_NOT_FOUND</code></td>
+<td>The onion service could not be found: it is not published, or not running.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_ONION_NO_ANSWER</code></td>
+<td>The onion service is published, but did not answer.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_ONION_NEEDS_KEY</code></td>
+<td>The onion service requires client authorization, and the session has no key for it.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_ONION_WRONG_KEY</code></td>
+<td>The onion service requires client authorization, and does not accept the session's key for it.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_NOT_PUBLISHED</code></td>
+<td>The onion address could not be published on the Tor network, so clients cannot reach it yet.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_INVALID_CLIENTS</code></td>
+<td>The Tor client refused the clients given for an onion address.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_INVALID_KEY</code></td>
+<td>A key could not be read or made: a service folder or key file that holds no key, or is not private to the user, or bytes or text that are no key.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_UNSUPPORTED</code></td>
+<td>Tor cannot do what the call asks, such as listening on <code>0.0.0.0</code> or a public address (a server with no host listens on <code>localhost</code>).</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_FAILED</code></td>
+<td>The Tor client failed for another reason, such as a relay on the connection's path. Trying again may succeed.</td>
+</tr>
+<tr>
+<td><code>ERR_UNDERNEATH_BINARY</code></td>
+<td>The native addon for this platform is missing or cannot be loaded. The message says how to install it, or that the package has no addon for the platform.</td>
+</tr>
+</tbody>
+</table>
+<p><code>ERR_UNDERNEATH_BINARY</code> comes on the first use of the addon. Call
+<code>loadNative()</code> at start to fail at once instead:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">loadNative</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-0">loadNative</span><span class="hl-1">();</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="warnings" class="tsd-anchor-link">Warnings<a href="#warnings" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The package emits these process warnings, which <code>process.on('warning')</code>
+receives with their <code>code</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UNDERNEATH_DIRECT_CONNECTION</code></td>
+<td><code>watch()</code> is on, and Node.js opened a connection itself, outside the package: once each.</td>
+</tr>
+<tr>
+<td><code>UNDERNEATH_NO_CLIENT_ADDRESS</code></td>
+<td>Code read <code>remoteAddress</code> of an anonymous client of an onion service: once a process.</td>
+</tr>
+<tr>
+<td><code>UNDERNEATH_TEST_SESSION</code></td>
+<td>A <code>TestSession</code> was created while <code>NODE_ENV</code> is <code>production</code>: once a process.</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#errors"><span>Errors</span></a>
+<ul>
+<li><a href="#handling-errors"><span>Handling errors</span></a></li>
+<li><a href="#nodes-codes"><span>Node&#39;s codes</span></a></li>
+<li>
+<ul>
+<li><a href="#connections"><span>Connections</span></a></li>
+<li><a href="#lookups"><span>Lookups</span></a></li>
+<li><a href="#arguments-and-state"><span>Arguments and state</span></a></li>
+<li><a href="#datagrams"><span>Datagrams</span></a></li></ul></li>
+<li><a href="#the-packages-codes"><span>The package&#39;s codes</span></a></li>
+<li><a href="#warnings"><span>Warnings</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="../modules.html">underneath</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

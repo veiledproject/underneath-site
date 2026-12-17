@@ -1,0 +1,522 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Sessions | underneath</title><meta name="description" content="Documentation for underneath"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">underneath</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="Guide.html">Guide</a></li>
+<li><a href="" aria-current="page">Sessions</a></li></ul></div>
+<div class="tsd-panel tsd-typography"><h1 id="sessions" class="tsd-anchor-link">Sessions<a href="#sessions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>A session is the Tor client that every connection made through it uses,
+with the rules for what may go around it. The module functions that
+connect, listen or look up take a <code>session</code> option, and a call that names
+none uses <code>defaultSession</code>; a DNS <code>Resolver</code> takes it when it is made, and
+uses it for every lookup.</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">connect</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath/net&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({ </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-app&#39;</span><span class="hl-1"> });</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">socket</span><span class="hl-1"> = </span><span class="hl-0">connect</span><span class="hl-1">({ </span><span class="hl-4">host:</span><span class="hl-1"> </span><span class="hl-2">&#39;example.com&#39;</span><span class="hl-1">, </span><span class="hl-4">port:</span><span class="hl-1"> </span><span class="hl-7">80</span><span class="hl-1">, </span><span class="hl-4">session</span><span class="hl-1"> });</span><br/><span class="hl-4">socket</span><span class="hl-1">.</span><span class="hl-0">on</span><span class="hl-1">(</span><span class="hl-2">&#39;connect&#39;</span><span class="hl-1">, () </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">socket</span><span class="hl-1">.</span><span class="hl-0">destroy</span><span class="hl-1">());</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Creating a session does nothing yet. It opens on first use, and connects
+to the Tor network when a connection first needs it. <code>ready()</code> connects
+ahead of time and resolves once connections through Tor can be made;
+<code>started</code> tells whether the session has connected and not closed since.
+It stays <code>true</code> while the session is offline, since the client keeps
+trying on its own: <code>'offline'</code> and <code>'online'</code> tell how that goes.</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({ </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-app&#39;</span><span class="hl-1"> });</span><br/><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">ready</span><span class="hl-1">();</span><br/><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-4">started</span><span class="hl-1">); </span><span class="hl-9">// true</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="options" class="tsd-anchor-link">Options<a href="#options" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Every option has a default. An option of the wrong type or value throws
+<code>ERR_INVALID_ARG_TYPE</code> or <code>ERR_INVALID_ARG_VALUE</code> from the constructor.
+What only the Tor client can check, such as the syntax of a bridge line
+or a name in <code>hosts</code>, fails on first use.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>The application's name, which keeps its state apart from other applications'.</td>
+<td><code>'default'</code></td>
+</tr>
+<tr>
+<td><code>persist</code></td>
+<td>What is kept between runs: <code>true</code>, <code>'freshGuards'</code> or <code>false</code>. See <a href="#state-between-runs">State</a>.</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>strict</code></td>
+<td>Refuses every exposure. See <a href="#the-gate">The gate</a>.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>refuse</code></td>
+<td>The exposures to refuse.</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>requireLock</code></td>
+<td>Refuses to start unless Node's permission model locks Node's own networking.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>hostsFile</code></td>
+<td>The hosts file to read in place of the system's, or <code>false</code> to read none.</td>
+<td>the system's</td>
+</tr>
+<tr>
+<td><code>bridges</code></td>
+<td>Bridge lines, as Tor writes them, for a network that blocks Tor.</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>transports</code></td>
+<td>The pluggable transports the bridges need: <code>{ path, protocols, args }</code>.</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>stateDir</code></td>
+<td>The folder the state and its onion keys are kept in, a full path.</td>
+<td>the user's cache folder</td>
+</tr>
+<tr>
+<td><code>workDir</code></td>
+<td>The folder, a full path that exists, that the session's working folder is made in.</td>
+<td>chosen by the session</td>
+</tr>
+<tr>
+<td><code>identity</code></td>
+<td>The identity the state and its onion keys are sealed for, 16 bytes to 1 KiB.</td>
+<td>detected</td>
+</tr>
+<tr>
+<td><code>clientKeys</code></td>
+<td>Keys for onion services that require client authorization. See <a href="Guide.Onion_services.html">Onion services</a>.</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>hosts</code></td>
+<td>Addresses for names, as a hosts file gives them. See <a href="#names-given-in-code">Names given in code</a>.</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>The name is used as the name of the state's folder, so it must be a plain
+file name on every system: letters, digits, <code>-</code>, <code>_</code> and <code>.</code>, at most 64
+bytes, not starting or ending with a dot, and not a name that Windows
+reserves for a device, such as <code>con</code>, <code>nul</code> or <code>com1</code>, with any
+extension. A session with any other name fails on first use with
+<code>ERR_UNDERNEATH_INVALID_CONFIG</code>. The name is folded to lower case, so
+<code>MyApp</code> and <code>myapp</code> are one application. Give each application a
+name of its own rather than use the default session's, <code>'default'</code>,
+which any other program on the machine that uses the package may share.</p>
+<h2 id="events" class="tsd-anchor-link">Events<a href="#events" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>A session is an <code>EventEmitter</code>. Its events are typed:
+<code>session.on('exposure', ({ exposure, to }) =&gt; …)</code> checks the listener's
+arguments.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Arguments</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'starting'</code></td>
+<td></td>
+<td>The session is connecting to the Tor network.</td>
+</tr>
+<tr>
+<td><code>'ready'</code></td>
+<td></td>
+<td>The session is connected to the Tor network.</td>
+</tr>
+<tr>
+<td><code>'offline'</code></td>
+<td><code>{ reason }</code></td>
+<td>The session has lost the Tor network.</td>
+</tr>
+<tr>
+<td><code>'online'</code></td>
+<td></td>
+<td>The session has the Tor network again.</td>
+</tr>
+<tr>
+<td><code>'exposure'</code></td>
+<td><code>{ exposure, to }</code></td>
+<td>The gate admitted something outside Tor.</td>
+</tr>
+<tr>
+<td><code>'connectFailed'</code></td>
+<td><code>{ to, from? }</code></td>
+<td>A direct connection the gate admitted failed.</td>
+</tr>
+<tr>
+<td><code>'dropped'</code></td>
+<td><code>{ from }</code></td>
+<td>Something from a public address reached a listener, and was dropped.</td>
+</tr>
+<tr>
+<td><code>'reachable'</code></td>
+<td><code>{ address }</code></td>
+<td>An onion address the session listens on is published.</td>
+</tr>
+<tr>
+<td><code>'unreachable'</code></td>
+<td><code>{ address }</code></td>
+<td>An onion address the session listens on could not be published.</td>
+</tr>
+<tr>
+<td><code>'stateDiscarded'</code></td>
+<td></td>
+<td>What the session kept from its last run could not be used.</td>
+</tr>
+<tr>
+<td><code>'stateNotKept'</code></td>
+<td></td>
+<td>The session was asked to keep its state, but cannot this run.</td>
+</tr>
+<tr>
+<td><code>'outdated'</code></td>
+<td><code>{ lacking }</code></td>
+<td>The Tor network recommends a newer release of the package.</td>
+</tr>
+<tr>
+<td><code>'obsolete'</code></td>
+<td><code>{ lacking }</code></td>
+<td>The Tor network no longer accepts this release.</td>
+</tr>
+</tbody>
+</table>
+<p><code>reason</code> is one of <code>'noNetwork'</code>, <code>'filtered'</code>, <code>'torUnreachable'</code>,
+<code>'clockSkewed'</code>, <code>'noRelayList'</code> and <code>'other'</code>: why the session cannot
+reach the Tor network, as far as it can tell. <code>'offline'</code> comes only
+after the session has been connected: a session that cannot connect at
+all fails the call that started it, such as <code>ready()</code>, with
+<code>ERR_UNDERNEATH_TOR_UNREACHABLE</code>.</p>
+<p>Events are a report, not a full record. When they come faster than the
+application takes them, the session drops some, and the <code>'exposure'</code>
+events of UDP have limits of their own, which
+<a href="Guide.Moving_code_over.html#how-a-datagram-socket-differs">the guide to <code>underneath/dgram</code></a> gives.</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">once</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;node:events&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({ </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-app&#39;</span><span class="hl-1"> });</span><br/><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">on</span><span class="hl-1">(</span><span class="hl-2">&#39;offline&#39;</span><span class="hl-1">, ({ </span><span class="hl-4">reason</span><span class="hl-1"> }) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">warn</span><span class="hl-1">(</span><span class="hl-2">&#39;lost the Tor network:&#39;</span><span class="hl-1">, </span><span class="hl-4">reason</span><span class="hl-1">));</span><br/><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">on</span><span class="hl-1">(</span><span class="hl-2">&#39;online&#39;</span><span class="hl-1">, () </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-2">&#39;back online&#39;</span><span class="hl-1">));</span><br/><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">on</span><span class="hl-1">(</span><span class="hl-2">&#39;outdated&#39;</span><span class="hl-1">, () </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">warn</span><span class="hl-1">(</span><span class="hl-2">&#39;a newer release of underneath is recommended&#39;</span><span class="hl-1">));</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">ready</span><span class="hl-1"> = </span><span class="hl-0">once</span><span class="hl-1">(</span><span class="hl-4">session</span><span class="hl-1">, </span><span class="hl-2">&#39;ready&#39;</span><span class="hl-1">);</span><br/><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">ready</span><span class="hl-1">();</span><br/><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-4">ready</span><span class="hl-1">;</span>
+</code><button type="button">Copy</button></pre>
+
+<p>After <code>'obsolete'</code>, every connection through Tor fails with
+<code>ERR_UNDERNEATH_OBSOLETE</code> until the application is updated; direct
+connections keep working, and the process keeps running so the
+application can say so in its own words.</p>
+<h2 id="the-gate" class="tsd-anchor-link">The gate<a href="#the-gate" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>A connection to a name or a public address goes through Tor. Anything
+that would step outside Tor's protection must first pass the session's
+gate, which reports it as an <code>'exposure'</code> event or refuses it. The kinds
+of exposure are:</p>
+<table>
+<thead>
+<tr>
+<th>Exposure</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'loopback'</code></td>
+<td>A connection or listener on a loopback address. It stays on this machine.</td>
+</tr>
+<tr>
+<td><code>'localNetwork'</code></td>
+<td>One on a local network address, which the local network sees.</td>
+</tr>
+<tr>
+<td><code>'unixSocket'</code></td>
+<td>A Unix socket, which leads wherever the process at the other end takes it.</td>
+</tr>
+<tr>
+<td><code>'namedPipe'</code></td>
+<td>A named pipe on this machine.</td>
+</tr>
+<tr>
+<td><code>'pluggableTransport'</code></td>
+<td>A program the Tor client starts for a bridge, which makes its own connections.</td>
+</tr>
+</tbody>
+</table>
+<p>A name is reached by these rules, and none is looked up on this machine:</p>
+<ul>
+<li><code>localhost</code> and its subdomains go to loopback.</li>
+<li>A name that the session's <code>hosts</code>, <code>setHost()</code> or the hosts file
+answers goes to those addresses: directly, through the gate, when they
+are private, and through Tor, by address, when they are public.</li>
+<li>Another local name, such as <code>printer</code> or <code>nas.local</code>, fails with
+<code>ERR_UNDERNEATH_LOCAL_NAME</code>.</li>
+<li>Any other name is looked up by the exit relay.</li>
+<li>An onion address goes to the onion service.</li>
+</ul>
+<p>A private address that the application gives goes directly, through the
+gate. Names are ASCII: give an international name in its <code>xn--</code> form.</p>
+<p><code>refuse</code> refuses the exposures it names, and <code>strict</code> refuses them all.
+A refused call fails with <code>ERR_UNDERNEATH_REFUSED</code>, and the error's
+<code>exposure</code> says what was refused:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">connect</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath/net&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({ </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-app&#39;</span><span class="hl-1">, </span><span class="hl-4">refuse:</span><span class="hl-1"> [</span><span class="hl-2">&#39;localNetwork&#39;</span><span class="hl-1">, </span><span class="hl-2">&#39;unixSocket&#39;</span><span class="hl-1">] });</span><br/><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">on</span><span class="hl-1">(</span><span class="hl-2">&#39;exposure&#39;</span><span class="hl-1">, ({ </span><span class="hl-4">exposure</span><span class="hl-1">, </span><span class="hl-4">to</span><span class="hl-1"> }) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">warn</span><span class="hl-1">(</span><span class="hl-2">`direct: </span><span class="hl-5">${</span><span class="hl-4">exposure</span><span class="hl-5">}</span><span class="hl-2"> to </span><span class="hl-5">${</span><span class="hl-4">to</span><span class="hl-5">}</span><span class="hl-2">`</span><span class="hl-1">));</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">socket</span><span class="hl-1"> = </span><span class="hl-0">connect</span><span class="hl-1">({ </span><span class="hl-4">host:</span><span class="hl-1"> </span><span class="hl-2">&#39;192.168.1.20&#39;</span><span class="hl-1">, </span><span class="hl-4">port:</span><span class="hl-1"> </span><span class="hl-7">631</span><span class="hl-1">, </span><span class="hl-4">session</span><span class="hl-1"> });</span><br/><span class="hl-4">socket</span><span class="hl-1">.</span><span class="hl-0">on</span><span class="hl-1">(</span><span class="hl-2">&#39;error&#39;</span><span class="hl-1">, (</span><span class="hl-4">error</span><span class="hl-1">: </span><span class="hl-11">NodeJS</span><span class="hl-1">.</span><span class="hl-11">ErrnoException</span><span class="hl-1"> &amp; { </span><span class="hl-4">exposure</span><span class="hl-1">?: </span><span class="hl-11">string</span><span class="hl-1"> }) </span><span class="hl-5">=&gt;</span><span class="hl-1"> {</span><br/><span class="hl-1">  </span><span class="hl-3">if</span><span class="hl-1"> (</span><span class="hl-4">error</span><span class="hl-1">.</span><span class="hl-4">code</span><span class="hl-1"> === </span><span class="hl-2">&#39;ERR_UNDERNEATH_REFUSED&#39;</span><span class="hl-1">) {</span><br/><span class="hl-1">    </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">error</span><span class="hl-1">(</span><span class="hl-2">&#39;refused:&#39;</span><span class="hl-1">, </span><span class="hl-4">error</span><span class="hl-1">.</span><span class="hl-4">exposure</span><span class="hl-1">); </span><span class="hl-9">// &#39;localNetwork&#39;</span><br/><span class="hl-1">  }</span><br/><span class="hl-1">});</span>
+</code><button type="button">Copy</button></pre>
+
+<p>A server listens only on a private address of this machine, a Unix
+socket, a named pipe or an onion address, each through the gate. It
+never listens on every interface, which would take connections from the
+public network around Tor.</p>
+<h2 id="scopes" class="tsd-anchor-link">Scopes<a href="#scopes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>session.with(options)</code> returns a scope: a <code>Session</code> on the same Tor
+client and state, whose own connections, servers and lookups follow
+rules of their own as well as the session's. Pass it wherever a session
+is taken. Its agents and its <code>fetch</code> dispatcher are its own, so HTTP
+connections are never pooled across scopes.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isolation</code></td>
+<td>Keeps the scope's connections through Tor on circuits of their own, which no connection under another key shares.</td>
+</tr>
+<tr>
+<td><code>family</code></td>
+<td><code>4</code> or <code>6</code>: its lookups, and connections by a name the session knows, use only addresses of that family.</td>
+</tr>
+<tr>
+<td><code>refuse</code></td>
+<td>Exposures it refuses, beyond the session's.</td>
+</tr>
+<tr>
+<td><code>strict</code></td>
+<td>Refuses every exposure.</td>
+</tr>
+<tr>
+<td><code>hostsFile</code></td>
+<td><code>false</code> reads no hosts file; names given with <code>hosts</code> still answer.</td>
+</tr>
+<tr>
+<td><code>exit</code></td>
+<td>The exit relay, one rule of three: <code>keep</code> keeps one for each host, <code>ports</code> picks one that also allows those ports, and <code>share</code> uses the one a <code>keep</code> or <code>ports</code> connection kept. Each is a preference: where it cannot be met, the connection takes the path it would otherwise take. A scope of a scope keeps its parent's rule.</td>
+</tr>
+</tbody>
+</table>
+<p>An application that acts for several users at once gives each a scope,
+so the exit relays cannot link one user's traffic to another's through a
+shared circuit:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">fetch</span><span class="hl-1">, </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({ </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-app&#39;</span><span class="hl-1"> });</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">alice</span><span class="hl-1"> = </span><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">with</span><span class="hl-1">({ </span><span class="hl-4">isolation:</span><span class="hl-1"> </span><span class="hl-2">&#39;alice&#39;</span><span class="hl-1"> });</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">bob</span><span class="hl-1"> = </span><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">with</span><span class="hl-1">({ </span><span class="hl-4">isolation:</span><span class="hl-1"> </span><span class="hl-2">&#39;bob&#39;</span><span class="hl-1"> });</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">forAlice</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">fetch</span><span class="hl-1">(</span><span class="hl-2">&#39;https://example.com/&#39;</span><span class="hl-1">, { </span><span class="hl-4">session:</span><span class="hl-1"> </span><span class="hl-4">alice</span><span class="hl-1"> });</span><br/><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-4">forAlice</span><span class="hl-1">.</span><span class="hl-4">body</span><span class="hl-1">?.</span><span class="hl-0">cancel</span><span class="hl-1">();</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">forBob</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">fetch</span><span class="hl-1">(</span><span class="hl-2">&#39;https://example.com/&#39;</span><span class="hl-1">, { </span><span class="hl-4">session:</span><span class="hl-1"> </span><span class="hl-4">bob</span><span class="hl-1"> });</span><br/><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-4">forBob</span><span class="hl-1">.</span><span class="hl-4">body</span><span class="hl-1">?.</span><span class="hl-0">cancel</span><span class="hl-1">();</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Two circuits may still pass through the same relays; isolation keeps
+them apart, not their relays.</p>
+<p>A site that expects the requests of one login to come from one address
+gets that with <code>exit: { keep: true }</code>: the first connection to a host
+keeps its path, and the scope's later connections to the host leave
+through its exit relay. A kept path lasts while connections come at
+least once every thirty minutes. If it has closed, the next connection
+keeps a new one, through another exit relay, and if its exit relay
+refuses a port, a connection to that port takes another path: the
+address the site sees can change, and a site that ends a login when it
+does needs the login again. <code>session.renewCircuits()</code> lets go of every
+kept path.</p>
+<p>A scope may refuse more than its session, never less, and a scope of a
+scope adds its rules to its parent's. Code given only a scope cannot
+reach what the scope refuses:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">connect</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath/net&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({ </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-app&#39;</span><span class="hl-1"> });</span><br/><span class="hl-9">// Plugins reach nothing on this machine or its network.</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">plugins</span><span class="hl-1"> = </span><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">with</span><span class="hl-1">({ </span><span class="hl-4">strict:</span><span class="hl-1"> </span><span class="hl-5">true</span><span class="hl-1"> });</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">socket</span><span class="hl-1"> = </span><span class="hl-0">connect</span><span class="hl-1">({ </span><span class="hl-4">host:</span><span class="hl-1"> </span><span class="hl-2">&#39;192.168.1.20&#39;</span><span class="hl-1">, </span><span class="hl-4">port:</span><span class="hl-1"> </span><span class="hl-7">631</span><span class="hl-1">, </span><span class="hl-4">session:</span><span class="hl-1"> </span><span class="hl-4">plugins</span><span class="hl-1"> });</span><br/><span class="hl-4">socket</span><span class="hl-1">.</span><span class="hl-0">on</span><span class="hl-1">(</span><span class="hl-2">&#39;error&#39;</span><span class="hl-1">, (</span><span class="hl-4">error</span><span class="hl-1">: </span><span class="hl-11">NodeJS</span><span class="hl-1">.</span><span class="hl-11">ErrnoException</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">error</span><span class="hl-1">(</span><span class="hl-4">error</span><span class="hl-1">.</span><span class="hl-4">code</span><span class="hl-1">)); </span><span class="hl-9">// ERR_UNDERNEATH_REFUSED</span>
+</code><button type="button">Copy</button></pre>
+
+<p>A scope emits the events of what it does itself, such as <code>'exposure'</code>,
+<code>'connectFailed'</code> and <code>'reachable'</code>; the session emits them too. Events
+of joining the Tor network, <code>'starting'</code>, <code>'ready'</code>, <code>'stateDiscarded'</code>
+and <code>'stateNotKept'</code>, go to the session and to the scope whose call
+started it; other events of the whole session, such as <code>'offline'</code> and
+<code>'obsolete'</code>, go to the session alone. A scope lives until it is closed,
+whether or not its session is, and closing a scope closes only the
+scope: the client runs while any session or scope of its name is open.
+Closing a session or a scope closes the idle connections of its agents
+and dispatchers, so none carries a request after it is closed.</p>
+<h2 id="names-given-in-code" class="tsd-anchor-link">Names given in code<a href="#names-given-in-code" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The <code>hosts</code> option gives names addresses, as a hosts file does, so a
+connection to one of them looks nothing up. <code>setHost()</code> and
+<code>deleteHost()</code> change them while the session runs:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({</span><br/><span class="hl-1">  </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-app&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">hosts:</span><span class="hl-1"> { </span><span class="hl-2">&#39;printer.office.example.com&#39;</span><span class="hl-4">:</span><span class="hl-1"> [</span><span class="hl-2">&#39;192.168.1.20&#39;</span><span class="hl-1">] },</span><br/><span class="hl-1">});</span><br/><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">setHost</span><span class="hl-1">(</span><span class="hl-2">&#39;nas.office.example.com&#39;</span><span class="hl-1">, [</span><span class="hl-2">&#39;192.168.1.30&#39;</span><span class="hl-1">, </span><span class="hl-2">&#39;fd00::30&#39;</span><span class="hl-1">]);</span><br/><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">deleteHost</span><span class="hl-1">(</span><span class="hl-2">&#39;printer.office.example.com&#39;</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<p>A private address is reached directly, through the gate; a public one
+through Tor, by address. A name that no connection would ever look up
+here, such as an address, <code>localhost</code> or an onion address, fails with
+<code>ERR_UNDERNEATH_INVALID_CONFIG</code>.</p>
+<h2 id="one-session-per-name-in-a-process" class="tsd-anchor-link">One session per name in a process<a href="#one-session-per-name-in-a-process" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>A process has at most one session of a name open at a time. Every
+<code>Session</code> created with the same name, in the main thread or in any
+worker, shares it: the native addon keeps one registry of sessions for
+every thread that loads it. Two sessions of one name would otherwise
+contend for the same state folder. Two copies of the package installed
+side by side, at different versions, load two copies of the addon, each
+with a registry of its own, so give their sessions different names.</p>
+<p>They must agree on their options, <code>hosts</code> and <code>clientKeys</code> among them. A
+<code>Session</code> whose name is open with other options fails on first use with
+<code>ERR_UNDERNEATH_SESSION_CONFLICT</code>. Only the <code>Session</code> that opened the
+session gives it its <code>hosts</code> and <code>clientKeys</code>; a later one checks that it
+names the same. <code>setHost()</code>, <code>deleteHost()</code>, <code>addClientKey()</code> and
+<code>removeClientKey()</code>, called on any of them, change the session that all
+of them share. The shared session stays open until the last <code>Session</code> of
+its name closes.</p>
+<h2 id="closing-and-exit" class="tsd-anchor-link">Closing and exit<a href="#closing-and-exit" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>close()</code> closes a session: connections through Tor can no longer be
+made, and what is worth keeping is sealed into the state. Calling it again
+does nothing, and a closed session fails every call with
+<code>ERR_UNDERNEATH_CLOSED</code>. <code>await using</code> closes it at the end of a block.</p>
+<p>Every session still open closes when the process exits, through one
+<code>'exit'</code> listener the package adds when the first session opens. It
+covers a natural end, <code>process.exit()</code>, an uncaught exception and an
+unhandled rejection. <code>closeSync()</code> is what it calls; use it in an <code>'exit'</code>
+listener of your own, where nothing asynchronous runs.</p>
+<p>The package installs no signal handlers: what a signal does is the
+application's choice. Node's default for <code>SIGTERM</code> and <code>SIGINT</code> ends the
+process without an <code>'exit'</code> event, so a server should handle them itself:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">createServer</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath/http&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({ </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-service&#39;</span><span class="hl-1"> });</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">server</span><span class="hl-1"> = </span><span class="hl-0">createServer</span><span class="hl-1">({ </span><span class="hl-4">session</span><span class="hl-1"> }, (</span><span class="hl-4">req</span><span class="hl-1">, </span><span class="hl-4">res</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">res</span><span class="hl-1">.</span><span class="hl-0">end</span><span class="hl-1">(</span><span class="hl-2">&#39;ok&#39;</span><span class="hl-1">));</span><br/><span class="hl-4">server</span><span class="hl-1">.</span><span class="hl-0">listen</span><span class="hl-1">(</span><span class="hl-7">8080</span><span class="hl-1">, </span><span class="hl-2">&#39;127.0.0.1&#39;</span><span class="hl-1">);</span><br/><br/><span class="hl-3">for</span><span class="hl-1"> (</span><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">signal</span><span class="hl-1"> </span><span class="hl-5">of</span><span class="hl-1"> [</span><span class="hl-2">&#39;SIGTERM&#39;</span><span class="hl-1">, </span><span class="hl-2">&#39;SIGINT&#39;</span><span class="hl-1">] </span><span class="hl-3">as</span><span class="hl-1"> </span><span class="hl-5">const</span><span class="hl-1">) {</span><br/><span class="hl-1">  </span><span class="hl-4">process</span><span class="hl-1">.</span><span class="hl-0">once</span><span class="hl-1">(</span><span class="hl-4">signal</span><span class="hl-1">, () </span><span class="hl-5">=&gt;</span><span class="hl-1"> {</span><br/><span class="hl-1">    </span><span class="hl-4">server</span><span class="hl-1">.</span><span class="hl-0">close</span><span class="hl-1">();</span><br/><span class="hl-1">    </span><span class="hl-4">session</span><span class="hl-1">.</span><span class="hl-0">close</span><span class="hl-1">().</span><span class="hl-0">finally</span><span class="hl-1">(() </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">process</span><span class="hl-1">.</span><span class="hl-0">exit</span><span class="hl-1">(</span><span class="hl-7">0</span><span class="hl-1">));</span><br/><span class="hl-1">  });</span><br/><span class="hl-1">}</span>
+</code><button type="button">Copy</button></pre>
+
+<p>A process that is killed with <code>SIGKILL</code>, or crashes in native code, runs
+nothing. Its session keeps the state from its last seal, which happens
+while the client runs, so the next run still starts warm. Where the
+system offers no folder in memory, as on macOS and Windows, the client's
+working files stay on disk, readable by the user, until the next run of
+the same application removes them.</p>
+<h2 id="suspending-a-changed-network-and-new-circuits" class="tsd-anchor-link">Suspending, a changed network, and new circuits<a href="#suspending-a-changed-network-and-new-circuits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><code>suspend()</code> puts the Tor client to sleep while the application cannot
+use the network, such as an Electron app that is hidden or a laptop
+whose lid is closed. Its background work stops, though the onion
+addresses it listens on keep theirs, and the next connection wakes it,
+as <code>resume()</code> does.</li>
+<li><code>networkChanged()</code> tells the session that the machine's network
+changed: new connections are not put on circuits used over the old
+network, and the client is woken.</li>
+</ul>
+<p>Nothing needs them: a session that is never told finds out as connections
+fail.</p>
+<p><code>renewCircuits()</code> puts the next connections on new paths through the
+Tor network: no circuit a connection has used is used again, and the exit
+relays kept with <code>exit: { keep: true }</code> are let go of. A new circuit may
+still pass through the same relays, its exit relay among them, so it
+does not promise a server another address. Connections already open stay
+on their circuits, and so do those an HTTP agent or a dispatcher keeps
+alive: close them, or use a new scope, where one activity must not reuse
+the connections of the one before, such as when the user signs out.</p>
+<p>Each of these does nothing before the session has connected.</p>
+<h2 id="state-between-runs" class="tsd-anchor-link">State between runs<a href="#state-between-runs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>A session keeps what it learned of the Tor network, so the next run of
+the same application connects sooner. It is one sealed file in the user's
+cache folder, under the session's name: <code>~/.cache/my-app</code> on Linux,
+<code>~/Library/Caches/my-app</code> on macOS, <code>%LOCALAPPDATA%\my-app</code> on Windows.
+The onion keys the session keeps with <code>keepOnionKey()</code> are sealed beside
+it, in a second file; <a href="Guide.Onion_services.html#keys">Onion services</a> covers
+them.</p>
+<ul>
+<li><code>persist: true</code> keeps it.</li>
+<li><code>persist: 'freshGuards'</code> keeps it, but chooses the relays it enters the
+Tor network through afresh.</li>
+<li><code>persist: false</code> keeps nothing, and the session cannot keep onion
+keys.</li>
+</ul>
+<p>If the kept state cannot be used, the session discards it and emits
+<code>'stateDiscarded'</code>; if it cannot keep state this run, it emits
+<code>'stateNotKept'</code> and runs without.</p>
+<h3 id="containers-and-serverless-hosts" class="tsd-anchor-link">Containers and serverless hosts<a href="#containers-and-serverless-hosts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>A host whose home folder cannot be written keeps no state unless the
+application names a folder:</p>
+<ul>
+<li><code>stateDir</code>: where the state and its onion keys are kept, in a folder
+named after the application inside it. On AWS Lambda, where only <code>/tmp</code>
+can be written, that is <code>/tmp</code>; a warm instance then starts its next
+invocation from what the last one kept.</li>
+<li><code>workDir</code>: a folder that exists, in which the session makes its working
+folder, in place of memory or the system's temporary folder.</li>
+<li><code>identity</code>: the identity the state is sealed for, in place of the one
+the session detects from the user and the machine. With it, the same
+identity and name open the kept state and onion keys on any machine,
+such as a container that moves between hosts with a volume of its own.
+Use a secret, 32 random bytes kept in the platform's secret store,
+rather than an identifier. If it is lost, what was sealed for it
+cannot be opened again.</li>
+</ul>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-9">// The identity is a secret of the deployment, such as one from a secret manager.</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">identity</span><span class="hl-1"> = </span><span class="hl-4">Buffer</span><span class="hl-1">.</span><span class="hl-0">from</span><span class="hl-1">(</span><span class="hl-4">process</span><span class="hl-1">.</span><span class="hl-4">env</span><span class="hl-1">[</span><span class="hl-2">&#39;UNDERNEATH_IDENTITY&#39;</span><span class="hl-1">] ?? </span><span class="hl-2">&#39;&#39;</span><span class="hl-1">, </span><span class="hl-2">&#39;base64&#39;</span><span class="hl-1">);</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({ </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-function&#39;</span><span class="hl-1">, </span><span class="hl-4">stateDir:</span><span class="hl-1"> </span><span class="hl-2">&#39;/tmp&#39;</span><span class="hl-1">, </span><span class="hl-4">identity</span><span class="hl-1"> });</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="deleting-what-is-kept" class="tsd-anchor-link">Deleting what is kept<a href="#deleting-what-is-kept" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><code>purge(name)</code> deletes everything an application keeps between runs: the
+state of the sessions of that name and the onion keys kept with it, whose
+addresses are then lost for good. Files are overwritten before they are
+removed where the system allows it; copies the system keeps elsewhere,
+such as in snapshots, backups or a copy-on-write file system's old
+blocks, are beyond its reach. It is for a user who asks that nothing of
+the application be left on the disk:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">purge</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">purge</span><span class="hl-1">(</span><span class="hl-2">&#39;my-app&#39;</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Give it the session's <code>stateDir</code>, if the session has one:
+<code>purge('my-function', { stateDir: '/tmp' })</code>. It fails with
+<code>ERR_UNDERNEATH_SESSION_OPEN</code> while a session of that name is open in the
+process, and with <code>EACCES</code>, leaving the folder as it is, if the folder
+does not belong to the user alone.</p>
+<h2 id="bridges" class="tsd-anchor-link">Bridges<a href="#bridges" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>On a network that blocks Tor, the session can reach it through bridges,
+with the pluggable transports they need:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">Session</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;underneath&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">session</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Session</span><span class="hl-1">({</span><br/><span class="hl-1">  </span><span class="hl-4">name:</span><span class="hl-1"> </span><span class="hl-2">&#39;my-app&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">bridges:</span><span class="hl-1"> [</span><span class="hl-2">&#39;obfs4 192.0.2.3:443 0123456789ABCDEF0123456789ABCDEF01234567 cert=… iat-mode=0&#39;</span><span class="hl-1">],</span><br/><span class="hl-1">  </span><span class="hl-4">transports:</span><span class="hl-1"> [{ </span><span class="hl-4">path:</span><span class="hl-1"> </span><span class="hl-2">&#39;/usr/bin/obfs4proxy&#39;</span><span class="hl-1">, </span><span class="hl-4">protocols:</span><span class="hl-1"> [</span><span class="hl-2">&#39;obfs4&#39;</span><span class="hl-1">] }],</span><br/><span class="hl-1">});</span>
+</code><button type="button">Copy</button></pre>
+
+<p>A transport is a program the Tor client starts, and it makes its own
+connections, outside the gate. It is admitted as the exposure
+<code>'pluggableTransport'</code>, and <code>strict</code> refuses it. A bridge line that
+cannot be used fails on first use with <code>ERR_INVALID_ARG_VALUE</code>.</p>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#sessions"><span>Sessions</span></a>
+<ul>
+<li><a href="#options"><span>Options</span></a></li>
+<li><a href="#events"><span>Events</span></a></li>
+<li><a href="#the-gate"><span>The gate</span></a></li>
+<li><a href="#scopes"><span>Scopes</span></a></li>
+<li><a href="#names-given-in-code"><span>Names given in code</span></a></li>
+<li><a href="#one-session-per-name-in-a-process"><span>One session per name in a process</span></a></li>
+<li><a href="#closing-and-exit"><span>Closing and exit</span></a></li>
+<li><a href="#suspending-a-changed-network-and-new-circuits"><span>Suspending, a changed network, and new circuits</span></a></li>
+<li><a href="#state-between-runs"><span>State between runs</span></a></li>
+<li>
+<ul>
+<li><a href="#containers-and-serverless-hosts"><span>Containers and serverless hosts</span></a></li>
+<li><a href="#deleting-what-is-kept"><span>Deleting what is kept</span></a></li></ul></li>
+<li><a href="#bridges"><span>Bridges</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="../modules.html">underneath</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

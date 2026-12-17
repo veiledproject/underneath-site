@@ -1,0 +1,157 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Limitations | underneath</title><meta name="description" content="Documentation for underneath"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">underneath</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="Guide.html">Guide</a></li>
+<li><a href="" aria-current="page">Limitations</a></li></ul></div>
+<div class="tsd-panel tsd-typography"><h1 id="limitations" class="tsd-anchor-link">Limitations<a href="#limitations" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<h2 id="what-tor-protects" class="tsd-anchor-link">What Tor protects<a href="#what-tor-protects" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The package protects the network path: the servers a program reaches
+don't learn where it runs, and no single point along the way sees both
+ends. It does not decide what the program sends. A cookie, an account, a
+fingerprint of the client, or a request sent in the clear can still tell
+who is at the other end, and the exit relay can read and change what is
+not encrypted, as anyone on the path to a server could without Tor. Use
+TLS for anything that should stay private.</p>
+<p>What goes through Tor is what goes through the package. Node's own
+modules, other libraries that open sockets themselves, other native
+addons and child processes go directly, unless
+<a href="Guide.The_three_levels_of_protection.html">the defaults switch or the lock</a> covers them; that
+chapter says exactly what each covers.</p>
+<h2 id="what-is-left-out" class="tsd-anchor-link">What is left out<a href="#what-is-left-out" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><strong>UDP beyond the local network.</strong> Tor carries no datagrams, so
+<code>underneath/dgram</code> sends only to private addresses of this machine and
+its network, through the gate, never to the internet. It sends no
+broadcast and no multicast, joins no group, and binds one private
+address, never every interface.</li>
+<li><strong>Proof of work for onion services.</strong> The algorithms it needs are
+available only under the LGPL, and the package's binaries contain
+only permissively licensed code. A server cannot ask its clients for
+proof of work, and a client cannot solve it: an onion service that
+asks for it while under attack serves the clients that solve it first,
+so a connection from this package may wait or fail until the attack
+ends.</li>
+<li><strong>A blocking interface.</strong> Node.js does not block, so there is none.</li>
+<li><strong>Socket tuning</strong>: binding to an interface, packet marks, VLAN
+priority, Multipath TCP and the like. A stream through Tor has no
+socket of its own on this machine to tune.</li>
+<li><strong>Members that need Node's own socket handle</strong>, such as the <code>fd</code> and
+<code>onread</code> options of a socket, the <code>blockList</code> option of a server, and
+<code>cluster</code>'s sharing of a listening socket between workers. A server's
+<code>listen({ fd })</code> or <code>listen(handle)</code> throws <code>ERR_INVALID_ARG_VALUE</code>
+rather than listen somewhere else.
+<code>net.BlockList</code> and <code>net.SocketAddress</code> themselves are values that need
+no socket: take them from <code>node:net</code>, and check a socket's
+<code>remoteAddress</code> against a block list in the application.</li>
+</ul>
+<p>Classes the package does not replace are Node's own, and come from Node's
+modules: <code>http.IncomingMessage</code>, <code>http.ServerResponse</code>,
+<code>http.ClientRequest</code>, <code>tls.TLSSocket</code>, and the like. The package's
+servers and clients produce them unchanged.</p>
+<h2 id="where-the-modules-differ-from-nodes-own" class="tsd-anchor-link">Where the modules differ from Node's own<a href="#where-the-modules-differ-from-nodes-own" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Each is described in its chapter:</p>
+<ul>
+<li><code>net.Socket</code> members that cannot mean what they mean in Node.js do as
+little as is true rather than throw: <code>setNoDelay</code>, <code>setKeepAlive</code>,
+<code>resetAndDestroy</code>, the addresses of a connection through Tor, and the
+rest in <a href="Guide.Moving_code_over.html#how-a-socket-differs">the table</a>. A socket is a
+<code>stream.Duplex</code>, not a <code>net.Socket</code>.</li>
+<li>A server never listens on every interface: with no host, it listens on
+<code>localhost</code>.</li>
+<li><code>dns</code> looks up addresses alone: other record types and
+<code>lookupService</code> fail with <code>ENOTIMP</code>, every <code>ttl</code> is <code>0</code>, and resolvers'
+servers cannot be set. See <a href="Guide.Moving_code_over.html">Moving code over</a>.</li>
+<li><code>dgram</code> binds the loopback address when no address is given, and
+refuses broadcast and multicast; the rest is in
+<a href="Guide.Moving_code_over.html#how-a-datagram-socket-differs">the table</a>.</li>
+<li>A connection that would leave Tor's protection, to a private address, a
+Unix socket or a named pipe, passes the session's gate, which can
+refuse it with <code>ERR_UNDERNEATH_REFUSED</code>.</li>
+<li>A client of an onion service has no <code>remoteAddress</code> unless the server
+asks for circuit addresses. See
+<a href="Guide.Onion_services.html#clients-addresses">Clients' addresses</a>.</li>
+<li>A server on an onion address emits <code>'listening'</code> once the address is
+published, which takes from seconds to several minutes, where a server
+of <code>node:net</code> emits it at once.</li>
+<li>Through Tor, <code>socket.end()</code> stops writing but tells the peer nothing,
+since Tor cannot close one direction of a stream: a protocol that waits
+for the peer's end before it answers does not work through Tor. See
+<a href="Guide.Moving_code_over.html#how-a-socket-differs">Moving code over</a>.</li>
+<li>nock and other tools that intercept HTTP requests answer them before
+the session is reached, and see nothing of <code>underneath/net</code>; see
+<a href="Guide.Testing.html#with-other-tools">Testing</a>.</li>
+</ul>
+<h2 id="on-the-machine" class="tsd-anchor-link">On the machine<a href="#on-the-machine" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><strong>A killed process leaves files behind.</strong> A process ended by
+<code>SIGKILL</code>, or a crash in native code, runs no cleanup. Where the
+system offers no folder in memory, as on macOS and Windows, the Tor
+client's working files stay on disk, readable by the user, until the
+next run of the same application removes them. The package installs no
+signal handlers: handle <code>SIGTERM</code> and <code>SIGINT</code> as
+<a href="Guide.Sessions.html#closing-and-exit">Sessions</a> shows.</li>
+<li><strong>Unix sockets take their permissions from the umask.</strong> The package
+sets none on a socket it listens on: with a umask of <code>022</code> only the
+user may connect, with <code>000</code> every user on the machine can. Put the
+socket in a folder only the user can enter.</li>
+<li><strong>On Windows</strong>, the package reads and sets no permissions. A named
+pipe is created with Windows' default security, which lets every user
+on the machine connect to it. A key file or service folder written
+there takes the permissions of the folder it is written in, and key
+files are not checked for being private when read.</li>
+<li><strong>A pluggable transport is a program the application trusts.</strong> It
+makes its own connections, outside the gate, and runs as the user with
+the process's environment. It is not stopped when the session closes,
+only when it next writes or the process exits.</li>
+</ul>
+<h2 id="the-lock" class="tsd-anchor-link">The lock<a href="#the-lock" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Node's permission model refuses Node's own networking, but
+<code>--allow-addons</code> admits every native addon, not only this package's, and
+child processes and workers run with the flags they are given. See
+<a href="Guide.The_three_levels_of_protection.html#what-the-lock-does-not-cover">What the lock does not cover</a>.
+It needs Node.js 25 or later.</p>
+<h2 id="platforms" class="tsd-anchor-link">Platforms<a href="#platforms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The native addon is built for Linux (glibc 2.17 or later: x64, arm64,
+ppc64le, s390x, and armv7 on Node.js 22; musl: x64, arm64), macOS (arm64, x64) and
+Windows (x64, arm64). There is no WebAssembly build, which could not
+reach the network, and no build from source at install time.</p>
+<p>A bundler that packs a server program into one file must leave
+<code>underneath</code> out, as an external package: at run time the package reads
+its own <code>package.json</code> and finds its native addon in the platform
+package beside it, which a bundle does not hold.</p>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#limitations"><span>Limitations</span></a>
+<ul>
+<li><a href="#what-tor-protects"><span>What <wbr/>Tor protects</span></a></li>
+<li><a href="#what-is-left-out"><span>What is left out</span></a></li>
+<li><a href="#where-the-modules-differ-from-nodes-own"><span>Where the modules differ from <wbr/>Node&#39;s own</span></a></li>
+<li><a href="#on-the-machine"><span>On the machine</span></a></li>
+<li><a href="#the-lock"><span>The lock</span></a></li>
+<li><a href="#platforms"><span>Platforms</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="../modules.html">underneath</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>
