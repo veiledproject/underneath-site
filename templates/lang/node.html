@@ -25,7 +25,7 @@
         <li><a href="#docs">Docs</a></li>
 {% endblock nav %}
 {% block lede %}
-    <p class="lede">Give your Node.js program connections that never reveal where it runs: the servers it reaches don't learn it, and no single point along the way sees both ends. Keep Node's own net, tls, http and fetch, mostly by changing an import. Nothing else to install: no compiler, no daemon, no proxy.</p>
+    <p class="lede">Give your Node.js program connections that never reveal where it runs: the servers it reaches don't learn it, and no single point along the way sees both ends. Keep Node's own net, tls, http, dns and fetch, mostly by changing an import. Nothing else to install: no compiler, no daemon, no proxy.</p>
 {% endblock lede %}
 {% block after %}
     <p class="after"><span><b>One install.</b> Prebuilt for 11 platforms, nothing to compile.</span></p>
@@ -90,12 +90,12 @@
         <p><code class="i">createServer</code> from <code class="i">underneath/http</code> returns Node's <code class="i">http.Server</code>.</p>
       </li>
       <li data-pin="2">
-        <h3>An address of its own</h3>
-        <p><code class="i">onion.generateKey()</code> makes a new onion address; <code class="i">onion.readKey()</code> reads one you already have.</p>
+        <h3>The same address every run</h3>
+        <p>A session named for the application keeps the key, sealed on this machine. <code class="i">onion.generateKey()</code> makes a key that lives only for the run.</p>
       </li>
       <li data-pin="3">
         <h3>Never every interface</h3>
-        <p>A server listens on an onion address, loopback, a Unix socket or a named pipe, never on every interface of the machine.</p>
+        <p>Express, Fastify, Koa and Hono serve the same way, through <code class="i">createServer</code>. A server listens on an onion address, loopback, a Unix socket or a named pipe, never on every interface of the machine.</p>
       </li>
     </ol>
   </div>
@@ -171,39 +171,32 @@
         <dd>For anything that takes one; axios, got, node-fetch and ws are tested.</dd>
         <dt>A dispatcher</dt>
         <dd>For <code class="i">fetch</code> and undici.</dd>
+        <dt>Frameworks</dt>
+        <dd>Express, Fastify, Koa and Hono serve on an onion address through <code class="i">createServer</code>, not their own <code class="i">listen()</code>.</dd>
         <dt>TypeScript</dt>
         <dd>Types built in.</dd>
         <dt>ES modules and CommonJS</dt>
         <dd>CommonJS loads it with <code class="i">require()</code>.</dd>
-        <dt>Where the host allows</dt>
-        <dd>Sessions with <code class="i">stateDir</code>, <code class="i">workDir</code> and an <code class="i">identity</code> of your own; <code class="i">suspend()</code>, <code class="i">resume()</code> and <code class="i">networkChanged()</code> for sleep and new networks.</dd>
       </dl>
     </div>
     <div class="group cut">
       <h3><span>03</span>Onion services</h3>
       <dl>
         <dt>Onion addresses</dt>
-        <dd>Listen on one with Node's own servers; make, read, <code class="i">export()</code> or <code class="i">importKey()</code> its key.</dd>
+        <dd>Listen on one with Node's own servers; <code class="i">session.keepOnionKey()</code> gives the same address on every run.</dd>
+        <dt>Keys you hold</dt>
+        <dd>Make, read, <code class="i">export()</code> or <code class="i">importKey()</code> a key.</dd>
+        <dt>Client authorization</dt>
+        <dd>Admit clients by key.</dd>
+        <dt>Unpublished addresses</dt>
+        <dd><code class="i">publish: false</code> runs an address no new client can find; <code class="i">setPublished()</code> changes it later.</dd>
         <dt>A peer address per circuit</dt>
         <dd><code class="i">clientAddresses: 'circuit'</code> gives each client circuit a <code class="i">remoteAddress</code> of its own, so rate limiters such as Express's work.</dd>
-        <dt>Never every interface</dt>
-        <dd>Loopback, Unix sockets and named pipes otherwise.</dd>
       </dl>
       <p class="note">One client can open many circuits, so a limit by circuit slows a client but cannot bound one.</p>
     </div>
     <div class="group cut">
-      <h3><span>04</span>Nothing else to install</h3>
-      <dl>
-        <dt>Prebuilt</dt>
-        <dd>Linux, macOS and Windows, on x64 and arm64 among others.</dd>
-        <dt>No install script</dt>
-        <dd>npm picks the addon for the platform, as an optional dependency.</dd>
-        <dt>A clear failure</dt>
-        <dd>A missing addon fails with <code class="i">ERR_UNDERNEATH_BINARY</code> and the command that fixes it.</dd>
-      </dl>
-    </div>
-    <div class="group cut">
-      <h3><span>05</span>Three levels of protection</h3>
+      <h3><span>04</span>Three levels of protection</h3>
       <dl>
         <dt>By import</dt>
         <dd>The default. Importing the package changes nothing in Node.js.</dd>
@@ -219,16 +212,50 @@
       <p class="note"><code class="i">--allow-addons</code> admits every native addon, not this one alone, and child processes and workers can be given flags of their own.</p>
     </div>
     <div class="group cut">
-      <h3><span>06</span>Limits</h3>
+      <h3><span>05</span>Sessions and tests</h3>
       <dl>
+        <dt>Scopes</dt>
+        <dd><code class="i">session.with({ isolation: 'alice' })</code> keeps the connections of each user apart.</dd>
+        <dt>The gate</dt>
+        <dd>Loopback, the local network and Unix sockets are reported or refused, as you choose.</dd>
+        <dt>Where the host allows</dt>
+        <dd><code class="i">stateDir</code>, <code class="i">workDir</code> and an <code class="i">identity</code> of your own; <code class="i">suspend()</code>, <code class="i">resume()</code> and <code class="i">networkChanged()</code> for sleep and new networks.</dd>
+        <dt>Tests in memory</dt>
+        <dd><code class="i">TestSession</code> from <code class="i">underneath/testing</code> runs every connection in memory, with routes, faults and events: no network and no Tor.</dd>
+      </dl>
+    </div>
+    <div class="group cut">
+      <h3><span>06</span>Nothing else to install</h3>
+      <dl>
+        <dt>Prebuilt</dt>
+        <dd>Linux, macOS and Windows, on x64 and arm64 among others.</dd>
+        <dt>No install script</dt>
+        <dd>npm picks the addon for the platform, as an optional dependency.</dd>
+        <dt>A clear failure</dt>
+        <dd>A missing addon fails with <code class="i">ERR_UNDERNEATH_BINARY</code> and the command that fixes it.</dd>
+      </dl>
+    </div>
+    <div class="group cut">
+      <h3><span>07</span>Limits</h3>
+      <dl>
+        <dt>The path, not the content</dt>
+        <dd>Tor protects where the program is, not what it sends; use TLS for anything that should stay private.</dd>
         <dt>Before the switch</dt>
         <dd>Node's <code class="i">http.request</code> without the package's agent, and plain <code class="i">fetch()</code>, use Node's own networking until <code class="i">useForDefaults()</code>.</dd>
+        <dt>What the switch covers</dt>
+        <dd>Node's http, https and <code class="i">fetch()</code> defaults, not <code class="i">net</code>, <code class="i">tls</code> or <code class="i">dns</code>, nor code that passes its own agent.</dd>
         <dt>The lock's Node.js</dt>
         <dd>Node.js 25 or later; 22 and 24 have no network permission.</dd>
+        <dt>No UDP through Tor</dt>
+        <dd><code class="i">underneath/dgram</code> reaches private addresses only, with no broadcast or multicast.</dd>
         <dt>Name lookups</dt>
         <dd>Addresses (A and AAAA) and reverse lookups only; other types fail with <code class="i">ENOTIMP</code>.</dd>
+        <dt>Half-closes</dt>
+        <dd>Through Tor, <code class="i">socket.end()</code> stops writing but tells the peer nothing.</dd>
         <dt>Socket options</dt>
         <dd><code class="i">setNoDelay</code> and <code class="i">setKeepAlive</code> do nothing through Tor.</dd>
+        <dt>Mocks</dt>
+        <dd>nock does not intercept the package's connections; a <code class="i">TestSession</code> route takes its place.</dd>
       </dl>
     </div>
   </div>
