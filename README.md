@@ -7,14 +7,14 @@ and built with [Zola](https://www.getzola.org/).
 | Path | What it is |
 |------|------------|
 | `config.toml` | Zola's settings, the highlighting of the code samples included, and the languages the site lists, in order. |
-| `templates/base.html` | What every page shares: the head, the bar, the hero and the footer, and the build-time lookup of release information. |
+| `templates/base.html` | What every page shares: the head, the bar, the hero and the footer, and the build-time lookup of release information. A page may replace the social preview in its `og_image` block, as Node.js's does with `static/node/social-preview.png`. |
 | `templates/lang/<language>.html` | A language's page, such as `lang/rust.html` at `/rust/`. |
-| `templates/index.html` | The root once more than one language is listed: Underneath with no language in front. |
+| `templates/index.html` | The root: Underneath with no language in front, and the switch to each language's page. |
 | `templates/partials/` | Parts that several pages include: the install line, the language switch and How it works. |
 | `templates/sample.html` | Marks the highlighted lines in the code panel and numbers the runs in the Async sample. |
 | `templates/sitemap.xml` | The sitemap, without unlisted languages' pages. |
 | `templates/404.html` | The page for an address that does not exist. |
-| `content/_index.md` | The root. While Rust is the only listed language, it shows Rust's page. |
+| `content/_index.md` | The root, built from `templates/index.html`. |
 | `content/<language>/` | A language's page, and in `samples/` its code samples, as Markdown. |
 | `themes/veiled-night.json` | The colours the code samples are highlighted in. |
 | `static/css/site.css`, `static/css/tokens.css`, `static/css/grain.svg` | The styles, design tokens and sky texture shared by the family's sites. |
@@ -46,16 +46,16 @@ and built with [Zola](https://www.getzola.org/).
   registries; the page itself loads nothing from another host.
 - **One page per language.** Each language listed in `config.toml` has
   a page at `/<language>/` that extends `templates/base.html`, so every
-  page shares the same bar, hero and footer. While only Rust is listed,
-  the root shows Rust's page, and `/rust/` points search engines to the
-  root; from the second language on, the root is `templates/index.html`.
-  An unlisted language's page is built, but stays out of the language
+  page shares the same bar, hero and footer. The root,
+  `templates/index.html`, introduces Underneath and leads to each
+  listed language. An unlisted language's page is built, but stays out of the language
   switch, the root and the sitemap, and asks search engines not to
   index it.
 - **Code samples are highlighted at build time**, from
   `content/<language>/samples/`. The lines a sample highlights are listed in its
   fence (`hl_lines`), and in Rust's Async sample and every Node.js sample
-  each run of them is numbered to match the notes beside the panel.
+  each run of them is numbered to match the notes beside the panel. The
+  root shows samples without notes, so it passes `pins={false}`.
 - **Rust's API documentation is docs.rs's.** docs.rs builds and serves
   every release published to crates.io; the page only links there.
 - **Node.js's API reference is served here**, at `/node/api/`, and each
