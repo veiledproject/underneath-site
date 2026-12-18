@@ -33,6 +33,9 @@
 {%- endif -%}
 {%- set released = version and (major > 0 or minor > 0) -%}
 {%- set prerelease = released and major == 0 -%}
+{#- The release line as one number, 2 for 0.2 and 1000 for 1.0, so a page
+    can show what a release adds from the build that publishes it. -#}
+{%- set line = major * 1000 + minor -%}
 {#- While the root shows a language's page, that page's own address
     points search engines to the root. -#}
 {%- if language and (config.extra.root | default(value="")) == language.slug -%}

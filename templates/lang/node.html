@@ -29,7 +29,7 @@
     <p class="lede">Give your Node.js program connections that never reveal where it runs: the servers it reaches don't learn it, and no single point along the way sees both ends. Keep Node's own net, tls, http, dns and fetch, mostly by changing an import. Nothing else to install: no compiler, no daemon, no proxy.</p>
 {% endblock lede %}
 {% block after %}
-    <p class="after"><span><b>One install.</b> Prebuilt for 11 platforms, nothing to compile.</span>{% include "partials/version.html" %}</p>
+    <p class="after"><span>{% if line >= 2 %}<b>One install, no dependencies.</b>{% else %}<b>One install.</b>{% endif %} Prebuilt for 11 platforms, nothing to compile.</span>{% include "partials/version.html" %}</p>
 {% endblock after %}
 {% block main %}
 <section class="wrap block reveal" id="code">
@@ -51,7 +51,7 @@
 
       <div class="panel one">
         {{ <sample of="node" name="fetch" label="fetch code" /> }}
-        <p class="caption">The <code class="i">Response</code> is Node's own, with HTTP/2 where the server offers it. Code that takes a dispatcher gets <code class="i">new Dispatcher()</code>. Or call <code class="i">useForDefaults()</code> once, and plain <code class="i">fetch()</code> goes through it too.</p>
+        <p class="caption">{% if line >= 2 %}The <code class="i">Response</code> is Node's own, over HTTP/1.1 or HTTP/2, as the server chooses, on every Node.js the package supports. Code that takes a dispatcher gets <code class="i">new Dispatcher()</code>. Or call <code class="i">useForDefaults()</code> once, and plain <code class="i">fetch()</code> and Node's own <code class="i">WebSocket</code> go through it too.{% else %}The <code class="i">Response</code> is Node's own, with HTTP/2 where the server offers it. Code that takes a dispatcher gets <code class="i">new Dispatcher()</code>. Or call <code class="i">useForDefaults()</code> once, and plain <code class="i">fetch()</code> goes through it too.{% endif %}</p>
       </div>
 
       <div class="panel two">
@@ -141,7 +141,7 @@
       <span class="rune" aria-hidden="true">ᛁ</span>
       <div class="idx">04</div>
       <h3>One install</h3>
-      <p>npm fetches one prebuilt addon for the machine it runs on. No compiler, no install script, no daemon to keep running, no port to open.</p>
+      {% if line >= 2 %}<p>npm fetches the package and one prebuilt addon for the machine it runs on, and nothing else. No dependencies, no compiler, no install script, no daemon to keep running, no port to open.</p>{% else %}<p>npm fetches one prebuilt addon for the machine it runs on. No compiler, no install script, no daemon to keep running, no port to open.</p>{% endif %}
     </div>
   </div>
 </section>
@@ -158,7 +158,7 @@
         <dt>net and tls</dt>
         <dd><code class="i">Socket</code> is a <code class="i">stream.Duplex</code> with <code class="i">net.Socket</code>'s members.</dd>
         <dt>http, https and http2</dt>
-        <dd>HTTP/2 over TLS with ALPN, for <code class="i">http2.connect</code> and for <code class="i">fetch</code>.</dd>
+        {% if line >= 2 %}<dd>HTTP/2 over TLS with ALPN, for <code class="i">http2.connect</code>, and for <code class="i">fetch</code> on Node.js 22, 24 and 26 alike.</dd>{% else %}<dd>HTTP/2 over TLS with ALPN, for <code class="i">http2.connect</code> and for <code class="i">fetch</code>.</dd>{% endif %}
         <dt>dns and dns/promises</dt>
         <dd><code class="i">lookup</code>, <code class="i">resolve4</code>, <code class="i">resolve6</code>, <code class="i">reverse</code> and <code class="i">Resolver</code>.</dd>
         <dt>Node's values</dt>
@@ -173,7 +173,7 @@
         <dt>Agents</dt>
         <dd>For anything that takes one; axios, got, node-fetch and ws are tested.</dd>
         <dt>A dispatcher</dt>
-        <dd>For <code class="i">fetch</code> and undici.</dd>
+        {% if line >= 2 %}<dd>The package's own, with undici's options, calls and error codes, so code written for undici's <code class="i">Agent</code> keeps working.</dd>{% else %}<dd>For <code class="i">fetch</code> and undici.</dd>{% endif %}
         <dt>Frameworks</dt>
         <dd>Express, Fastify, Koa and Hono serve on an onion address through <code class="i">createServer</code>, not their own <code class="i">listen()</code>.</dd>
         <dt>TypeScript</dt>
@@ -204,13 +204,15 @@
         <dt>By import</dt>
         <dd>The default. Importing the package changes nothing in Node.js.</dd>
         <dt>Node's defaults</dt>
-        <dd><code class="i">useForDefaults()</code> sets Node's own global agents and the dispatcher plain <code class="i">fetch()</code> reads; <code class="i">restoreDefaults()</code> undoes it.</dd>
+        <dd><code class="i">useForDefaults()</code> sets Node's own global agents and the dispatcher plain <code class="i">fetch()</code>{% if line >= 2 %} and Node's own <code class="i">WebSocket</code> read{% else %} reads{% endif %}; <code class="i">restoreDefaults()</code> undoes it.</dd>
         <dt>The lock</dt>
         <dd><code class="i">node --permission --allow-addons --allow-fs-read=. app.js</code>: Node's own network calls fail with <code class="i">ERR_ACCESS_DENIED</code>, and the package's still work.</dd>
         <dt>Checked in code</dt>
         <dd><code class="i">isNetworkLocked()</code>, and <code class="i">new Session({ requireLock: true })</code> refuses to start without the lock.</dd>
         <dt>Moving over</dt>
-        <dd><code class="i">watch()</code> warns of each connection Node.js opens by itself, and changes nothing.</dd>
+        <dd><code class="i">watch()</code> warns of each connection Node.js opens by itself, and changes nothing.</dd>{% if line >= 2 %}
+        <dt>Step by step</dt>
+        <dd>The guide's <a href="https://github.com/veiledproject/underneath-node/blob/main/docs/hardening.md">Hardening an application</a> takes each step, from the gate to the lock, and ends with one entry point that takes them all.</dd>{% else %}{% endif %}
       </dl>
       <p class="note"><code class="i">--allow-addons</code> admits every native addon, not this one alone, and child processes and workers can be given flags of their own.</p>
     </div>
@@ -230,7 +232,9 @@
     <div class="group cut">
       <h3><span>06</span>Nothing else to install</h3>
       <dl>
-        <dt>Prebuilt</dt>
+{% if line >= 2 %}        <dt>No dependencies</dt>
+        <dd>The package and its addon, and nothing else.</dd>
+{% else %}{% endif %}        <dt>Prebuilt</dt>
         <dd>Linux with glibc 2.17 or later, or musl, macOS and Windows, on x64 and arm64 among others; armv7 on Node.js 22.</dd>
         <dt>No install script</dt>
         <dd>npm picks the addon for the platform, as an optional dependency.</dd>
@@ -251,7 +255,7 @@
         </div>
         <div>
           <dt>What the switch covers</dt>
-          <dd>Node's http, https and <code class="i">fetch()</code> defaults, not <code class="i">net</code>, <code class="i">tls</code> or <code class="i">dns</code>, nor code that passes its own agent.</dd>
+          <dd>Node's http, https and <code class="i">fetch()</code> defaults{% if line >= 2 %}, and its own <code class="i">WebSocket</code>{% else %}{% endif %}, not <code class="i">net</code>, <code class="i">tls</code> or <code class="i">dns</code>, nor code that passes its own agent.</dd>
         </div>
         <div>
           <dt>The lock's Node.js</dt>
