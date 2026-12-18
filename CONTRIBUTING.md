@@ -30,7 +30,8 @@ the release named in
    it as an `.mts` file in a new folder that has the `underneath` package
    and the libraries it imports installed, and run `tsc --noEmit` with
    `"module": "nodenext"` and `"strict": true`.
-4. Run `zola build`, `python3 build/reference.py` and
+4. Run `zola build`, `python3 build/reference.py`, which downloads the
+   API reference from GitHub, and
    `python3 checks/check.py` from the repository's root. The checks must
    report no problems.
 
@@ -54,7 +55,7 @@ form, since a squash merge makes it the commit's first line.
 | `scene` | The animation in `static/js/page.js` and its styles. |
 | `icons` | The favicons, icons and web manifest in `static/`. |
 | `checks` | `checks/check.py` and `checks/generated.txt`. |
-| `reference` | The API reference of Underneath for Node.js in `static/node/api/<version>/`, as TypeDoc writes it, and `build/reference.py`. Its release adds each version in a pull request of its own. |
+| `reference` | `build/reference.py`, which serves the API reference of each release of Underneath for Node.js from the release's assets. |
 | `ci` | The workflow in `.github/workflows/`. |
 | `deps` | The pinned actions and the Zola image; Dependabot uses this area. |
 | `docs` | README.md, CONTRIBUTING.md and MAINTAINERS.md. |

@@ -1,8 +1,11 @@
 # Builds the site with Zola and deploys it to GitHub Pages from Actions,
 # so the built output is never committed.
 #
-# It rebuilds on every push to main, every day (so the release and the
-# minimum Rust read from crates.io stay current), and on demand.
+# It rebuilds on every push to main, every day (so the releases read
+# from crates.io, npm and GitHub stay current), and on demand. The
+# release workflows of Underneath and of Underneath for Node.js start it
+# by workflow_dispatch once a release is published, so the site shows
+# each release at once.
 #
 # Each action is pinned to a full commit hash, and Zola runs from its
 # official image pinned by digest in .github/zola/Dockerfile; Dependabot
@@ -41,9 +44,13 @@ jobs:
           docker build --quiet --tag zola .github/zola
           docker run --rm --user "$(id -u):$(id -g)" \
             --volume "$PWD:/site" --workdir /site zola build
-      - name: Serve the newest API reference
-        # Copies the highest release in static/node/api/ to /node/api/.
+      - name: Serve the API reference
+        # Downloads the reference of each release of Underneath for
+        # Node.js, checks its digest, and serves the newest at /node/api/.
+        # The token lifts GitHub's limit on reads of its API.
         run: python3 build/reference.py public
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Check
         run: python3 checks/check.py public
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
