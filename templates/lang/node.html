@@ -190,7 +190,9 @@
         <dt>Keys you hold</dt>
         <dd>Make, read, <code class="i">export()</code> or <code class="i">importKey()</code> a key.</dd>
         <dt>Client authorization</dt>
-        <dd>Admit clients by key.</dd>
+        <dd>Admit clients by key.{% if line >= 2 %} As a client, <code class="i">session.with({ clientKey })</code> reaches one service with a key the Tor client holds only while the scope's connections are made.{% endif %}</dd>{% if line >= 2 %}
+        <dt>A padded descriptor</dt>
+        <dd>An address that admits named clients pads its descriptor to a multiple of 16 entries, or to <code class="i">clientPadding</code>, so it shows only roughly how many clients it admits.</dd>{% endif %}
         <dt>Unpublished addresses</dt>
         <dd><code class="i">publish: false</code> runs an address no new client can find; <code class="i">setPublished()</code> changes it later.</dd>
         <dt>A peer address per circuit</dt>
@@ -220,7 +222,9 @@
       <h3><span>05</span>Sessions and tests</h3>
       <dl>
         <dt>Scopes</dt>
-        <dd><code class="i">session.with({ isolation: 'alice' })</code> keeps the connections of each user apart.</dd>
+        <dd><code class="i">session.with({ isolation: 'alice' })</code> keeps the connections of each user apart{% if line >= 2 %}, and <code class="i">session.with({ fresh: true })</code> gives every connection and lookup a circuit of its own{% endif %}.</dd>{% if line >= 2 %}
+        <dt>Beside another connection</dt>
+        <dd><code class="i">net.connect({ host, port, beside })</code> leaves through the same exit relay as an earlier connection, for protocols such as FTP's passive mode.</dd>{% endif %}
         <dt>The gate</dt>
         <dd>Loopback, the local network and Unix sockets are reported or refused, as you choose.</dd>
         <dt>Where the host allows</dt>
@@ -295,9 +299,13 @@
         </div>
         <div>
           <dt>Permissions</dt>
-          <dd>A Unix socket takes its permissions from the umask. On Windows, a named pipe lets every user on the machine connect, and key files are not checked for being private.</dd>
+          {% if line >= 2 %}<dd>A Unix socket takes its permissions from the umask. On Windows, a named pipe lets every user on the machine connect unless <code class="i">listen({ path, admit })</code> names the accounts it admits; an admitted account can also make instances of the pipe, so admit only accounts trusted as the server is. Key files are not checked for being private.</dd>{% else %}<dd>A Unix socket takes its permissions from the umask. On Windows, a named pipe lets every user on the machine connect, and key files are not checked for being private.</dd>{% endif %}
         </div>
-        <div>
+{% if line >= 2 %}        <div>
+          <dt>How much a session holds</dt>
+          <dd>64 addresses a name and 4096 names, 1024 client keys and 1024 onion addresses, 256 bridges and 16 transports; more fail with <code class="i">ERR_UNDERNEATH_INVALID_CONFIG</code>.</dd>
+        </div>
+{% endif %}        <div>
           <dt>Bundlers</dt>
           <dd>Leave <code class="i">underneath</code> out of a bundle, as an external package: it finds its native addon beside it at run time.</dd>
         </div>
