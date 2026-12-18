@@ -8,7 +8,8 @@ later and nothing else:
 
 Each GitHub release of veiledproject/underneath-node carries its API
 reference, as TypeDoc writes it, as the asset
-`reference-v<version>.tar.gz`. This script downloads the reference of
+`underneath-node-api-docs-v<version>.tar.gz`, or
+`reference-v<version>.tar.gz` in the releases before that name. This script downloads the reference of
 every release, checks it against the SHA-256 digest GitHub gives for the
 asset, and unpacks it into `node/api/<version>/` of the built site. It
 then copies the highest release's reference to `node/api/` itself, so
@@ -84,10 +85,12 @@ def references():
             RELEASE.fullmatch(version) or PRERELEASE.fullmatch(version)
         ):
             continue
-        name = f"reference-{tag}.tar.gz"
-        assets = [asset for asset in release.get("assets", []) if asset.get("name") == name]
-        if assets:
-            found.append((version, assets[0]))
+        # The newer name first; 0.1.0 carries the older one.
+        by_name = {asset.get("name"): asset for asset in release.get("assets", [])}
+        for name in (f"underneath-node-api-docs-{tag}.tar.gz", f"reference-{tag}.tar.gz"):
+            if name in by_name:
+                found.append((version, by_name[name]))
+                break
     return found
 
 

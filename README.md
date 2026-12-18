@@ -60,7 +60,8 @@ and built with [Zola](https://www.getzola.org/).
 - **Node.js's API reference is served here**, at `/node/api/`, and each
   release at `/node/api/<version>/`. Each GitHub release of
   Underneath for Node.js carries its reference, as TypeDoc writes it,
-  as the asset `reference-v<version>.tar.gz`. After the build,
+  as the asset `underneath-node-api-docs-v<version>.tar.gz`
+  (`reference-v<version>.tar.gz` in 0.1.0). After the build,
   `build/reference.py` downloads each one, checks it against the digest
   GitHub gives, unpacks it, copies the highest release to `/node/api/`,
   and keeps the version folders out of search engines in `robots.txt`.
