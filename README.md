@@ -22,6 +22,7 @@ and built with [Zola](https://www.getzola.org/).
 | `static/js/tabs.js` | Shared keyboard controls for tabs and fades at the edges of scrolling content. |
 | `static/js/page.js` | The navigation, copy buttons, section transitions and relay path. |
 | `static/js/scene.js` | The fjord scene behind the page. |
+| `static/llms.txt` | The links a coding agent needs to use Underneath, in the form of [llmstxt.org](https://llmstxt.org/). |
 | `static/` | Also holds the icons, the web manifest and the image a shared link shows. Zola copies everything here as it is. |
 | `build/reference.py` | Run after the build: downloads the API reference of each release of Underneath for Node.js and serves the newest at `/node/api/`. |
 | `checks/check.py` | The checks the built page must pass. |
