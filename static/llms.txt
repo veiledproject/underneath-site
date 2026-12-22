@@ -6,7 +6,7 @@
 
 - [Skill](https://raw.githubusercontent.com/veiledproject/underneath/main/skills/underneath/SKILL.md): start here to write code with the crate `underneath`
 - [Guide](https://raw.githubusercontent.com/veiledproject/underneath/main/docs/GUIDE.md): every feature, with its limits
-- [With a coding agent](https://github.com/veiledproject/underneath/blob/main/docs/GUIDE.md#with-a-coding-agent): the line for a project's instructions, so that an agent reads the skill
+- [With a coding agent](https://github.com/veiledproject/underneath/blob/main/docs/GUIDE.md#with-a-coding-agent): the line for a project's instructions, so that an agent reads the skill in the crate's package
 - [Examples](https://github.com/veiledproject/underneath/tree/main/examples): complete programs
 - [API documentation](https://docs.rs/underneath): every public item
 
