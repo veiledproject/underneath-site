@@ -631,12 +631,13 @@ time, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .btn.primary { --control-edge: var(--ember); }
 a:not(.btn), .tabs :is(label,button) { text-underline-offset: .25em; }
 a:not(.btn):focus-visible { outline-offset: 4px; }
-/* Links change colour on hover. Only a link inside running text also
-   underlines, since that is where colour alone may not set it apart; a
+/* Links change colour on hover. A link inside running text is underlined
+   too, since a reader may not tell it from the text by colour alone; a
    navigation or interface link (the top bar, project rows, Site and
-   GitHub marks, footers) shows its state by colour alone, as the approved
-   sites do. Only tabs and disclosures take the pressed box. */
+   GitHub marks) shows its state by colour alone. Only tabs and disclosures
+   take the pressed box. */
 a:not(.btn):hover { color: var(--frost); }
+:is(p,dd,figcaption,blockquote,td,.note,.caption,.lede,.desc) a:not(.btn) { text-decoration: underline 1px color-mix(in srgb,currentColor 45%,transparent); }
 :is(p,dd,figcaption,blockquote,td,.note,.caption,.lede,.desc) a:not(.btn):hover { text-decoration: underline var(--focus-width); }
 :is(.tabs button:enabled,.tabs label:not(:has(:disabled)),summary):hover {
   color: var(--frost); text-decoration: underline var(--focus-width);

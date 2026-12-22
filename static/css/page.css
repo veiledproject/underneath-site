@@ -1,6 +1,15 @@
 /* With no scroll observer the bar keeps the product name in view. */
 .no-js .topbar.at-top .word { opacity: 1; transform: none; }
 
+/* The script folds the links of a narrow bar into a menu and hides the
+   menu's button in a wide one. Until it has run, the bar already looks
+   that way, so the page doesn't move. */
+@media (width >= 820px) { .no-js .product-menu > summary { display: none; } }
+@media (scripting: enabled) {
+  .no-js .topbar.at-top .word { opacity: 0; }
+  @media (width < 820px) { .no-js .product-menu > ul { display: none; } }
+}
+
 /* The relay script replaces the caption halfway through the crossfade. */
 .circuit-caption { transition: opacity .6s ease; }
 .circuit-caption.out { opacity: 0; }

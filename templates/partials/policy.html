@@ -1,0 +1,6 @@
+{#- With this policy the browser itself refuses to load anything from another
+    host. The preview's live reload needs a connection, which the policy
+    refuses too, so only the built page carries it. -#}
+{%- if config.mode == "build" -%}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+{%- endif -%}

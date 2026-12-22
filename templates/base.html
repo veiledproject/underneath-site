@@ -49,6 +49,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{% include "partials/policy.html" %}
 <title>{% block title %}{% endblock title %}</title>
 <meta name="description" content="{% block description %}{% endblock description %}">
 <link rel="canonical" href="{{ canonical }}">
@@ -70,8 +71,11 @@
 <meta property="og:image:alt" content="{% block og_image_alt %}{% endblock og_image_alt %}">
 <meta name="twitter:card" content="summary_large_image">
 {% block jsonld %}{% endblock jsonld %}
-<link rel="stylesheet" href="/css/site.css">
-<link rel="stylesheet" href="/css/page.css">
+{#- The shared stylesheet imports the tokens; linked here as well, they
+    load beside it and not after it. #}
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css?v={{ get_hash(path="css/site.css", sha_type=256, base64=false) | truncate(length=10, end="") }}">
+<link rel="stylesheet" href="/css/page.css?v={{ get_hash(path="css/page.css", sha_type=256, base64=false) | truncate(length=10, end="") }}">
 </head>
 <body class="product no-js">
 
@@ -149,7 +153,8 @@
   </div>
 </footer>
 
-<script src="/js/tabs.js"></script>
-<script src="/js/page.js"></script>
+{%- for script in ["tabs", "page", "scene"] %}
+<script src="/js/{{ script }}.js?v={{ get_hash(path="js/" ~ script ~ ".js", sha_type=256, base64=false) | truncate(length=10, end="") }}"></script>
+{%- endfor %}
 </body>
 </html>

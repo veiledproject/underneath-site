@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{% include "partials/policy.html" %}
 <title>Not found · Underneath</title>
+<meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#04060b">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/css/site.css">
+{#- The shared stylesheet imports the tokens; linked here as well, they
+    load beside it and not after it. #}
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css?v={{ get_hash(path="css/site.css", sha_type=256, base64=false) | truncate(length=10, end="") }}">
 </head>
 <body class="notice">
 <p>Nothing here. <a href="{{ config.base_url }}/">Underneath</a></p>
