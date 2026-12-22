@@ -15,10 +15,11 @@ the release named in
    or a code sample in `content/<language>/samples/`. The sample template in `templates/sample.html` reads
    Zola's highlights and numbers the runs that match the notes: in
    Rust's Async sample and in every Node.js sample.
-   Edit the scene and page interactions in `static/js/page.js` and
-   their styles in `static/css/page.css`. Make reusable changes in the
-   shared files and keep `site.css`, `tokens.css`, `grain.svg` and
-   `tabs.js` in sync across the family's sites.
+   Edit the scene in `static/js/scene.js`, the page's interactions in
+   `static/js/page.js`, and their styles in `static/css/page.css`. Make
+   reusable changes in the shared files and keep `site.css`,
+   `tokens.css`, `grain.svg` and `tabs.js` in sync across the family's
+   sites.
 2. Run `zola serve --interface 127.0.0.1` and look at the page at a wide
    and a narrow window, and with your system set to reduce motion.
    Check the bar before and after the large wordmark scrolls away.
@@ -49,10 +50,10 @@ form, since a squash merge makes it the commit's first line.
 
 | Area | What it covers |
 |------|----------------|
-| `page` | The markup and text of the pages: `templates/` except `sample.html`, `content/_index.md` and each language's `_index.md`. |
+| `page` | The markup and text of the pages: `templates/` except `sample.html`, `content/_index.md`, each language's `_index.md`, and `static/js/page.js`. |
 | `samples` | The code samples in `content/<language>/samples/` and `templates/sample.html`. |
 | `style` | `static/css/`. |
-| `scene` | The animation in `static/js/page.js` and its styles. |
+| `scene` | The animation in `static/js/scene.js` and its styles. |
 | `icons` | The favicons, icons and web manifest in `static/`. |
 | `checks` | `checks/check.py` and `checks/generated.txt`. |
 | `reference` | `build/reference.py`, which serves the API reference of each release of Underneath for Node.js from the release's assets. |
