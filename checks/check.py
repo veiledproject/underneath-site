@@ -11,15 +11,18 @@ given) and opens no connection. For each HTML file it checks that:
 
 - the elements are closed in order and no id is used twice;
 - every link to an anchor on the same page names an id that exists;
-- every relative link names a file or folder that exists in the built site;
+- every relative link names a file or folder that exists in the built site,
+  and so does everything the page loads;
 - nothing is loaded from another host: no script, style, image, font,
   frame or icon by URL, no CSS url() or @import outside the page, and no
   script that fetches anything;
+- its Content-Security-Policy lets the browser load nothing by default;
 - the page declares its language and has a title;
 - nothing of a template is left unfilled: no `{{`, `{%` or `{#`.
 
-It also reads every CSS and JavaScript file: no stylesheet loads from
-another host by url() or @import, and no script fetches anything.
+It also reads every CSS and JavaScript file and web manifest: no stylesheet
+loads from another host by url() or @import, no script fetches anything,
+and every file that one of them names exists.
 
 A folder listed in `checks/generated.txt`, one path of the built site per
 line, holds pages another tool wrote, such as an API reference. Its pages
@@ -28,6 +31,7 @@ are checked only for what they load: the rest is the generating tool's.
 It exits with status 1 and lists the problems if any check fails.
 """
 
+import json
 import pathlib
 import re
 import sys
@@ -47,7 +51,7 @@ VOID = {
 }
 
 # Attributes through which a browser loads something on its own.
-LOADS = {"src", "srcset", "poster", "data", "background"}
+LOADS = {"src", "srcset", "imagesrcset", "poster", "data", "background"}
 
 FETCHES = re.compile(r"\b(fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import\s*\()")
 
@@ -62,6 +66,7 @@ class Page(HTMLParser):
         self.problems = []
         self.lang = False
         self.title = False
+        self.policy = ""
         self.in_script = False
         self.in_style = False
         self.scripts = []
@@ -80,10 +85,15 @@ class Page(HTMLParser):
             self.lang = True
         if tag == "title":
             self.title = True
+        if tag == "meta" and (attrs.get("http-equiv") or "").lower() == "content-security-policy":
+            self.policy = attrs.get("content") or ""
         if "id" in attrs:
             self.ids.append(attrs["id"])
         for name in LOADS & attrs.keys():
-            self.loads.append((tag, name, attrs[name] or ""))
+            value = attrs[name] or ""
+            # A set of images names each with its width: "a.png 1x, b.png 2x".
+            for url in re.findall(r"(\S+)(?:\s+[^,]+)?(?:,|$)", value) if name.endswith("srcset") else [value]:
+                self.loads.append((tag, name, url))
         # A canonical or alternate link names an address; it loads nothing.
         if tag == "link" and attrs.get("href") and attrs.get("rel") not in ("canonical", "alternate"):
             self.loads.append((tag, "href", attrs["href"]))
@@ -123,23 +133,41 @@ def external(url):
     return bool(parts.scheme or parts.netloc) or url.startswith("//")
 
 
-def css_problems(css, inline):
-    """What a stylesheet loads from another host. A page's own styles
-    import nothing; a stylesheet file may import one of the site's."""
+def missing(url, base):
+    """Whether a URL names a file of this site that is not there. `base` is
+    the file that holds the URL."""
+    url = url.strip()
+    ref = urlsplit(url).path
+    if not ref or external(url) or url.startswith("data:"):
+        return False
+    return not (SITE / ref.lstrip("/") if ref.startswith("/") else base.parent / ref).exists()
+
+
+def css_problems(css, path, inline):
+    """What a stylesheet loads from another host, or in vain. A page's own
+    styles import nothing; a stylesheet file may import one of the site's."""
     problems = []
     for url in re.findall(r"url\(\s*['\"]?([^'\")]+)", css):
         if external(url):
             problems.append(f"CSS url() loads from another host: {url[:80]}")
+        elif missing(url, path):
+            problems.append(f"CSS url() names no file in the built site: {url[:80]}")
     if inline and "@import" in css:
         problems.append("CSS uses @import")
     for url in re.findall(r"@import\s+(?:url\(\s*)?['\"]?([^'\")\s;]+)", css):
         if external(url):
             problems.append(f"CSS @import loads from another host: {url[:80]}")
+        elif missing(url, path):
+            problems.append(f"CSS @import names no file in the built site: {url[:80]}")
     return problems
 
 
-def script_problems(script):
-    return [f"a script fetches with {found.strip()}" for found in FETCHES.findall(script)]
+def script_problems(script, path):
+    problems = [f"a script fetches with {found.strip()}" for found in FETCHES.findall(script)]
+    for url in re.findall(r"""["'](/[\w./-]+\.\w+)["']""", script):
+        if missing(url, path):
+            problems.append(f"a script names no file in the built site: {url}")
+    return problems
 
 
 def check(path, generated=False):
@@ -153,13 +181,18 @@ def check(path, generated=False):
         if external(url):
             problems.append(f"<{tag} {attr}> loads from another host: {url[:80]}")
     for css in page.styles:
-        problems += css_problems(css, inline=True)
+        problems += css_problems(css, path, inline=True)
     for script in page.scripts:
-        problems += script_problems(script)
+        problems += script_problems(script, path)
     if generated:
         return [f"{name}: {p}" for p in problems]
 
     problems += page.problems
+    for tag, attr, url in page.loads:
+        if missing(url, path):
+            problems.append(f"<{tag} {attr}> names no file in the built site: {url[:80]}")
+    if "default-src 'none'" not in page.policy:
+        problems.append("no Content-Security-Policy with default-src 'none'")
     for tag, pos in page.open:
         problems.append(f"line {pos[0]}: <{tag}> is never closed")
     for dup in sorted({i for i in page.ids if page.ids.count(i) > 1}):
@@ -174,9 +207,7 @@ def check(path, generated=False):
             if href != "#" and href[1:] not in page.ids:
                 problems.append(f"line {pos[0]}: {href} names no id on the page")
         elif not external(href) and not href.startswith("mailto:"):
-            ref = urlsplit(href).path
-            target = (SITE / ref.lstrip("/") if ref.startswith("/") else path.parent / ref).resolve()
-            if not target.exists():
+            if missing(href, path):
                 problems.append(f"line {pos[0]}: {href} names no file in the built site")
 
     for line_no, line in enumerate(text.splitlines(), 1):
@@ -204,11 +235,14 @@ def main():
     pages = sorted(SITE.rglob("*.html"))
     problems = [p for page in pages for p in check(page, is_generated(page))]
     for path in sorted(SITE.rglob("*.css")):
-        found = css_problems(path.read_text(encoding="utf-8"), inline=False)
+        found = css_problems(path.read_text(encoding="utf-8"), path, inline=False)
         problems += [f"{path.relative_to(SITE)}: {p}" for p in found]
     for path in sorted(SITE.rglob("*.js")):
-        found = script_problems(path.read_text(encoding="utf-8"))
+        found = script_problems(path.read_text(encoding="utf-8"), path)
         problems += [f"{path.relative_to(SITE)}: {p}" for p in found]
+    for path in sorted(SITE.rglob("*.webmanifest")):
+        icons = json.loads(path.read_text(encoding="utf-8")).get("icons", [])
+        problems += [f"{path.relative_to(SITE)}: no icon {i['src']}" for i in icons if external(i["src"]) or missing(i["src"], path)]
     for problem in problems:
         print(problem)
     print(f"{len(pages)} pages checked, {len(problems)} problems")
