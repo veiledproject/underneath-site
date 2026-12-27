@@ -1,7 +1,7 @@
 document.body.classList.remove("no-js");
 
-// Copy buttons: the install command, and the code of the tab in view,
-// one line per line, without the note markers. The clipboard API needs a
+// Copy buttons: the install command, and the code of the tab in view
+// in the button's panel, one line per line, without the note markers. The clipboard API needs a
 // secure page; elsewhere, such as a file opened from disk, a selection
 // is copied instead.
 function copyText(text) {
@@ -17,8 +17,8 @@ function copyText(text) {
     done ? ok() : fail();
   });
 }
-function codeInView() {
-  const panel = Array.from(document.querySelectorAll(".term .panel")).find((p) => getComputedStyle(p).display !== "none");
+function codeInView(term) {
+  const panel = Array.from(term.querySelectorAll(".panel")).find((p) => getComputedStyle(p).display !== "none");
   const lines = panel.querySelectorAll(".giallo-l");
   return `${Array.from(lines, (line) => line.textContent).join("\n")}\n`;
 }
@@ -26,7 +26,7 @@ document.querySelectorAll(".copy").forEach((button) => {
   button.hidden = false;
   button.addEventListener("click", () => {
     const install = button.closest(".install");
-    const text = install ? install.querySelector(".command").textContent : codeInView();
+    const text = install ? install.querySelector(".command").textContent : codeInView(button.closest(".term"));
     copyText(text).then(() => {
       button.classList.add("done");
       const said = document.getElementById("copied");
