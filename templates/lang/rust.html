@@ -22,7 +22,8 @@
 {% block nav %}
         <li><a href="#code">Code</a></li>
         <li><a href="#why">Why</a></li>
-        <li><a href="#features">Features</a></li>
+{% if release >= 2006 %}        <li><a href="#blocked">Blocked networks</a></li>
+{% endif %}        <li><a href="#features">Features</a></li>
         <li><a href="#how">How it works</a></li>
         <li><a href="#docs">Docs</a></li>
 {% endblock nav %}
@@ -131,7 +132,101 @@
   </div>
 </section>
 
-<section class="wrap block reveal" id="features">
+{% if release >= 2006 %}<section class="wrap block reveal" id="blocked">
+  <div class="kicker">Blocked networks</div>
+  <h2>Where Tor is blocked, look for another way.</h2>
+  <p class="sub">Some networks block the relays that <a href="https://www.torproject.org">Tor™</a> lists. Bridges are relays that aren't listed, and a transport disguises the connection to one. Underneath uses both by itself: no helper program to ship, nothing more for your users to install. One setting lets a session look for a way that works.</p>
+
+  <div class="code-grid">
+    <div class="tab-set term cut reveal" role="group" aria-label="Samples for blocked networks">
+      <div class="tab-head">
+        <div class="tabs">
+          <label class="one" for="t-auto"><input class="tab one" type="radio" name="reach" id="t-auto" checked>Automatic</label>
+          <label class="two" for="t-bridge"><input class="tab two" type="radio" name="reach" id="t-bridge">A bridge</label>
+        </div>
+        <span class="file">main.rs</span>
+        <button type="button" class="copy" aria-label="Copy the code" title="Copy" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" fill="none" stroke="currentColor"/><path d="M10.5 3.5V2.5H2.5V10.5H3.5" fill="none" stroke="currentColor"/></svg><svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5L6.5 12L13 4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      </div>
+
+      <div class="panel one">
+        {{ <sample of="rust" name="automatic" label="Automatic code" /> }}
+        <p class="caption">The default is Tor's listed relays alone. Trying the other ways is your application's choice.</p>
+      </div>
+
+      <div class="panel two">
+        {{ <sample of="rust" name="bridge" label="Bridge code" /> }}
+        <p class="caption">For a bridge your user has been given. Handles, keys and settings stay when the way changes; connections open at the time end.</p>
+      </div>
+    </div>
+
+    <ol class="notes one reveal">
+      <li data-pin="1">
+        <h3>The user's own bridges</h3>
+        <p>If you have any to give: <code class="i">Reach::automatic().prefer(bridges)</code>.</p>
+      </li>
+      <li data-pin="2">
+        <h3>The listed relays</h3>
+        <p>The ordinary way. Where nothing blocks Tor, the search ends here.</p>
+      </li>
+      <li data-pin="3">
+        <h3>Bridges it already has</h3>
+        <p>Those the Tor Project gave it an earlier time.</p>
+      </li>
+      <li data-pin="4">
+        <h3>Bridges it asks for</h3>
+        <p>The Tor Project suggests some for the user's country. The session remembers the way that worked, and the next run begins with it.</p>
+      </li>
+    </ol>
+    <ol class="notes two reveal">
+      <li data-pin="1">
+        <h3>Try it first</h3>
+        <p><code class="i">check_bridge</code> connects to the bridge as the session would. If it doesn't work, the error says how far it came.</p>
+      </li>
+      <li data-pin="2">
+        <h3>Change while it runs</h3>
+        <p><code class="i">set_reach</code> moves a running session to another way.</p>
+      </li>
+      <li data-pin="3">
+        <h3>That bridge and nothing else</h3>
+        <p><code class="i">Reach::bridges</code> never falls back to the listed relays.</p>
+      </li>
+    </ol>
+  </div>
+
+  <div class="features reveal">
+    <div class="group cut">
+      <h3>obfs4</h3>
+      <dl>
+        <dt>What the network sees</dt>
+        <dd>Bytes without a pattern.</dd>
+        <dt>Where it helps</dt>
+        <dd>Networks that let unknown protocols through.</dd>
+      </dl>
+    </div>
+    <div class="group cut">
+      <h3>webtunnel</h3>
+      <dl>
+        <dt>What the network sees</dt>
+        <dd>A visit to a website.</dd>
+        <dt>Where it helps</dt>
+        <dd>Networks where only the web gets through.</dd>
+      </dl>
+    </div>
+    <div class="group cut">
+      <h3>meek</h3>
+      <dl>
+        <dt>What the network sees</dt>
+        <dd>A visit to a large website.</dd>
+        <dt>Where it helps</dt>
+        <dd>Where nothing else works. It is slow.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <p class="truth reveal"><b>What it can't promise</b>A transport makes blocking harder, not impossible, and a determined observer may still recognize one. Trying the listed relays, or asking openly for bridges, also shows the network that someone here is reaching for Tor. Where that puts your users at risk, ask them before the first start, and use only bridges they already have. The guide lists <a href="https://github.com/veiledproject/underneath/blob/main/docs/GUIDE.md#limitations">what can give each transport away</a>.</p>
+</section>
+
+{% endif %}<section class="wrap block reveal" id="features">
   <div class="kicker">Features</div>
   <h2>The details.</h2>
   <p class="sub">Each one is documented in the guide, with its limits.</p>
@@ -209,11 +304,23 @@
     <div class="group cut">
       <h3><span>05</span>Against censorship</h3>
       <dl>
-        <dt>Bridges</dt>
+{% if release >= 2006 %}        <dt>Transports built in</dt>
+        <dd>obfs4, webtunnel and meek, each a feature that is on by default. They work in strict mode and in sandboxed sessions.</dd>
+        <dt>Looks for a way</dt>
+        <dd><code class="i">Reach::automatic</code> tries the relays and bridges in turn.</dd>
+        <dt>Bridges to show your user</dt>
+        <dd><code class="i">fetch_bridges</code> asks the Tor Project for some.</dd>
+        <dt>Tried before use</dt>
+        <dd><code class="i">check_bridge</code>, without touching the running session.</dd>
+        <dt>The bridge's own name</dt>
+        <dd>webtunnel and meek may look up their website with the system's resolver. <code class="i">Config::without_bridge_lookup</code> refuses it.</dd>
+        <dt>Other transports</dt>
+        <dd>As programs your application provides, each checked before it runs.</dd>
+{% else %}        <dt>Bridges</dt>
         <dd>For networks that block the listed relays.</dd>
         <dt>Pluggable transports</dt>
         <dd>Such as obfs4, each program checked before it runs.</dd>
-      </dl>
+{% endif %}      </dl>
     </div>
     <div class="group cut">
       <h3><span>06</span>Built to last</h3>

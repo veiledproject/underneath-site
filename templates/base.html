@@ -31,11 +31,18 @@
   {%- set_global major = parts | first | int(default=0) -%}
   {%- set_global minor = parts | nth(n=1) | default(value="0") | int(default=0) -%}
 {%- endif -%}
+{%- set patch = 0 -%}
+{%- if version -%}
+  {%- set_global patch = version | split(pat=".") | nth(n=2) | default(value="0") | int(default=0) -%}
+{%- endif -%}
 {%- set released = version and (major > 0 or minor > 0) -%}
 {%- set prerelease = released and major == 0 -%}
 {#- The release line as one number, 2 for 0.2 and 1000 for 1.0, so a page
     can show what a release adds from the build that publishes it. -#}
 {%- set line = major * 1000 + minor -%}
+{#- The same with the patch, 2006 for 0.2.6 and 1000000 for 1.0.0, for
+    what a patch release adds. -#}
+{%- set release = line * 1000 + patch -%}
 {#- While the root shows a language's page, that page's own address
     points search engines to the root. -#}
 {%- if language and (config.extra.root | default(value="")) == language.slug -%}
