@@ -4,7 +4,6 @@ render = false
 +++
 ```js
 import { fetch } from 'underneath';
-
 const response = await fetch('https://example.com/');
 console.log(response.status);
 ```

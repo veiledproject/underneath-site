@@ -51,8 +51,9 @@ and built with [Zola](https://www.getzola.org/).
   page shares the same bar, hero and footer. The bar switches between
   the languages and keeps the section in view. The root,
   `templates/index.html`, has the hero and a card for each listed
-  language, with its `summary` from `config.toml` and its sample
-  `card`, and no bar. An unlisted language's page is built, but stays out
+  language, with its `summary` and `topics` from `config.toml` and its
+  sample `card`, and no bar. A topic is a section of the language's
+  page. An unlisted language's page is built, but stays out
   of the language switch, the root and the sitemap, and asks search
   engines not to index it.
 - **Code samples are highlighted at build time**, from

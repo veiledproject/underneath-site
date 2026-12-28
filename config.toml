@@ -16,7 +16,8 @@ error_on_missing_language = true
 # the core, first, then each binding in the order it was released. Each
 # has a page at /<slug>/, from templates/lang/<slug>.html and its samples
 # in content/<slug>/samples/. `listed = false` builds the page but keeps
-# it out of the language switch, the root page and the sitemap.
+# it out of the language switch, the root page and the sitemap. The
+# root's card shows `summary` and `topics`, sections of the page.
 [extra]
 
 [[extra.languages]]
@@ -33,6 +34,12 @@ api = "https://docs.rs/underneath"
 registry = "crates.io"
 registry_url = "https://crates.io/crates/underneath"
 repo = "https://github.com/veiledproject/underneath"
+topics = [
+  { at = "#code", name = "Code", text = "Async, blocking and an onion service" },
+  { at = "#features", name = "Features", text = "Leak protection, and the details" },
+  { at = "#how", name = "How it works", text = "Three relays, and none sees both ends" },
+  { at = "#bridges", name = "Bridges", text = "Ways in, where Tor is blocked" },
+]
 
 [[extra.languages]]
 slug = "node"
@@ -48,3 +55,9 @@ registry_url = "https://www.npmjs.com/package/underneath"
 guide = "https://github.com/veiledproject/underneath-node/blob/main/docs/README.md"
 api = "https://underneath.dev/node/api/"
 repo = "https://github.com/veiledproject/underneath-node"
+topics = [
+  { at = "#code", name = "Code", text = "fetch, an agent and an onion service" },
+  { at = "#features", name = "Features", text = "Node's modules, and the limits" },
+  { at = "#how", name = "How it works", text = "Three relays, and none sees both ends" },
+  { at = "#bridges", name = "Bridges", text = "Ways in, where Tor is blocked" },
+]

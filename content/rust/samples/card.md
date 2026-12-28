@@ -4,7 +4,6 @@ render = false
 +++
 ```rust
 use underneath::net::TcpStream;
-
 let mut stream = TcpStream::connect(&net, ("example.com", 80))
     .await?;
 ```
