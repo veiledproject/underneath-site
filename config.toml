@@ -22,6 +22,7 @@ error_on_missing_language = true
 [[extra.languages]]
 slug = "rust"
 name = "Rust"
+summary = "The types of tokio and the standard library, with the names and arguments you know. Async or blocking."
 listed = true
 command = "cargo add"
 package = "underneath"
@@ -36,6 +37,7 @@ repo = "https://github.com/veiledproject/underneath"
 [[extra.languages]]
 slug = "node"
 name = "Node.js"
+summary = "Node's own net, tls, http, dns and fetch, mostly by changing an import. No dependencies, nothing to compile."
 listed = true
 command = "npm install"
 package = "underneath"

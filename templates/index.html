@@ -1,11 +1,10 @@
-{#- The root once more than one language is listed: Underneath with no
-    language in front. Each listed language appears in the code panel, the
-    cards and the documentation, in the order of config.toml. Until then
-    content/_index.md shows the one listed language's page instead. -#}
+{#- The root: what Underneath is, and a card for each listed language that
+    leads to its page, in the order of config.toml. Everything else is on
+    the languages' pages. -#}
 {% extends "base.html" %}
-{% block title %}Underneath: anonymous networking for every language{% endblock title %}
-{% block description %}A networking library in which every connection is anonymous by default, for {% for l in config.extra.languages %}{% if l.listed %}{{ l.name }}{% if not loop.last %}, {% endif %}{% endif %}{% endfor %}. Connections go through Tor, with the client built in: no proxy and no daemon.{% endblock description %}
-{% block og_title %}Underneath: anonymous networking for every language{% endblock og_title %}
+{% block title %}Underneath: anonymous networking for {{ <names languages={config.extra.languages} /> }}{% endblock title %}
+{% block description %}A networking library for {{ <names languages={config.extra.languages} /> }} in which every connection is anonymous by default. Connections go through Tor, with the client built in: no proxy and no daemon.{% endblock description %}
+{% block og_title %}Underneath: anonymous networking for {{ <names languages={config.extra.languages} /> }}{% endblock og_title %}
 {% block og_description %}A networking library in which every connection is anonymous by default.{% endblock og_description %}
 {% block og_image_alt %}Underneath: a networking library in which every connection is anonymous by default.{% endblock og_image_alt %}
 {% block jsonld %}
@@ -21,113 +20,34 @@
  "isPartOf": {"@type": "Organization", "name": "The Veiled Project", "url": "https://veiledproject.org/"}}
 </script>
 {% endblock jsonld %}
-{% block nav %}
-        <li><a href="#code">Code</a></li>
-        <li><a href="#why">Why</a></li>
-        <li><a href="#how">How it works</a></li>
-        <li><a href="#languages">Languages</a></li>
-        <li><a href="#docs">Docs</a></li>
-{% endblock nav %}
 {% block lede %}
-    <p class="lede">Give your program connections that never reveal where it runs: the servers it reaches don't learn it, and no single point along the way sees both ends. Keep the networking code your language already has. Your users install nothing else, configure no proxy and run no server.</p>
+    <p class="lede">Give your program connections that never reveal where it runs: the servers it reaches don't learn it, and no single point along the way sees both ends. Every connection to the internet goes through <a href="https://www.torproject.org">Tor™</a>, with the client built in. Your users install nothing else.</p>
 {% endblock lede %}
-{#- The root has no single install line; the languages section has one
-    for each. -#}
 {% block install %}{% endblock install %}
-{% block after %}
-    <p class="after"><span><b>One library.</b> {% for l in config.extra.languages %}{% if l.listed %}<a href="/{{ l.slug }}/">{{ l.name }}</a>{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}</span></p>
-{% endblock after %}
 {% block main %}
-{#- The shared stylesheet names up to six tabs. -#}
-{%- set tabs = ["one", "two", "three", "four", "five", "six"] %}
-<section class="wrap block reveal" id="code">
-  <div class="kicker">The code</div>
-  <h2>One program, every language.</h2>
-  <p class="sub">The same connection in each language: opened by name, through the network, with the networking code that language already has.</p>
-
-  <div class="tab-set term cut reveal" role="group" aria-label="The same program in each language">
-    <div class="tab-head">
-      <div class="tabs">
-{%- set n = 0 %}
+<section class="wrap doors" aria-label="Choose your language">
 {%- for l in config.extra.languages %}{% if l.listed %}
-        <label class="{{ tabs[n] }}" for="t-{{ l.slug }}"><input class="tab {{ tabs[n] }}" type="radio" name="tab" id="t-{{ l.slug }}"{% if n == 0 %} checked{% endif %}>{{ l.name }}</label>
-{%- set_global n = n + 1 %}{% endif %}{% endfor %}
-      </div>
-      <button type="button" class="copy" aria-label="Copy the code" title="Copy" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" fill="none" stroke="currentColor"/><path d="M10.5 3.5V2.5H2.5V10.5H3.5" fill="none" stroke="currentColor"/></svg><svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5L6.5 12L13 4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+{%- if l.registry == "crates.io" %}
+  {%- set record = load_data(url="https://crates.io/api/v1/crates/" ~ l.package, format="json", headers=["User-Agent=underneath-site build (https://underneath.dev)"]) %}
+  {%- set version = record.crate.max_stable_version | default(value=record.crate.newest_version) %}
+{%- else %}
+  {%- set record = load_data(url="https://registry.npmjs.org/" ~ l.package, format="json", headers=["User-Agent=underneath-site build (https://underneath.dev)"]) %}
+  {%- set version = record["dist-tags"].latest %}
+{%- endif %}
+  <article class="door cut">
+    <header><h2>{{ l.name }}</h2><span class="chip">Version {{ version }}</span></header>
+    <p>{{ l.summary }}</p>
+    {{ <sample of={l.slug} name="card" label={l.name ~ " code"} pins={false} /> }}
+    <div class="install cut">
+      <code><span class="p" aria-hidden="true">$</span><span class="command">{{ l.command }} <span class="a">{{ l.package }}</span></span></code>
+      <button type="button" class="copy" aria-label="Copy the command" title="Copy" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" fill="none" stroke="currentColor"/><path d="M10.5 3.5V2.5H2.5V10.5H3.5" fill="none" stroke="currentColor"/></svg><svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5L6.5 12L13 4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
     </div>
-{%- set_global n = 0 %}
-{%- for l in config.extra.languages %}{% if l.listed %}
-    <div class="panel {{ tabs[n] }}">
-      {{ <sample of={l.slug} name={l.short} label={l.name ~ " code"} pins={false} /> }}
-      <p class="caption"><a href="/{{ l.slug }}/">Underneath for {{ l.name }}</a></p>
+    <div class="ways">
+      <a class="btn cut primary" href="/{{ l.slug }}/">Underneath for {{ l.name }}</a>
+      <a href="{{ l.guide }}" aria-label="The guide for {{ l.name }}">Guide</a>
+      <a href="{{ l.api }}" aria-label="The API docs for {{ l.name }}">API docs</a>
     </div>
-{%- set_global n = n + 1 %}{% endif %}{% endfor %}
-  </div>
-</section>
-
-<section class="wrap block reveal" id="why">
-  <div class="kicker">Why Underneath</div>
-  <h2>Hidden by design, not by discipline.</h2>
-  <p class="sub">Anonymity that depends on every developer remembering every rule fails the first time someone forgets. Underneath makes the safe path the default one, for you and for everyone who runs what you build.</p>
-
-  <div class="pillars reveal">
-    <div class="pillar">
-      <span class="rune" aria-hidden="true">ᚢ</span>
-      <div class="idx">01</div>
-      <h3>Anonymous by default</h3>
-      <p>Its connections can't leave the anonymity network by accident. Every connection to the internet is anonymous; the only direct ones go to the machine itself or its local network, and each passes the gate first.</p>
-    </div>
-    <div class="pillar">
-      <span class="rune" aria-hidden="true">ᚾ</span>
-      <div class="idx">02</div>
-      <h3>One gate, in your code</h3>
-      <p>Name lookups, direct connections and anything else that could give your users away are checked in one place you control. Report each one, refuse it, or refuse them all.</p>
-    </div>
-    <div class="pillar">
-      <span class="rune" aria-hidden="true">ᛏ</span>
-      <div class="idx">03</div>
-      <h3>The interface you know</h3>
-      <p>Each language keeps the networking interface it already has, with the same names and meanings. Moving code over is mostly a change of import.</p>
-    </div>
-    <div class="pillar">
-      <span class="rune" aria-hidden="true">ᛁ</span>
-      <div class="idx">04</div>
-      <h3>Nothing else to install</h3>
-      <p>The network client is built into the library. Your users install your program and nothing else: no proxy to set up, no daemon to keep running, no port to open.</p>
-    </div>
-  </div>
-</section>
-
-{% include "partials/how.html" %}
-
-<section class="wrap block reveal" id="languages">
-  <div class="kicker">Languages</div>
-  <h2>One library, in each language's own words.</h2>
-  <p class="sub">Every language has the same core and the same promises, with the interface and conventions of that language.</p>
-
-  <div class="features reveal">
-{%- for l in config.extra.languages %}{% if l.listed %}
-    <div class="group cut">
-      <h3>{{ l.name }}</h3>
-      <div class="install cut">
-        <code><span class="p" aria-hidden="true">$</span><span class="command">{{ l.command }} <span class="a">{{ l.package }}</span></span></code>
-      </div>
-      <p><a href="/{{ l.slug }}/">Underneath for {{ l.name }}</a></p>
-    </div>
-{%- endif %}{% endfor %}
-  </div>
-</section>
-
-<section class="wrap block call reveal" id="docs">
-  <div class="kicker">Documentation</div>
-  <h2>Go under.</h2>
-  <p class="sub">Each language's guide, API reference and package.</p>
-{%- for l in config.extra.languages %}{% if l.listed %}
-  <div class="links">
-    <a class="btn cut primary" href="{{ l.guide }}">{{ l.name }}: the guide</a>
-    <a class="btn cut" href="{{ l.api }}">API docs</a>
-    <a class="btn cut" href="{{ l.registry_url }}">{{ l.registry }}</a>
-  </div>
+  </article>
 {%- endif %}{% endfor %}
 </section>
 {% endblock main %}

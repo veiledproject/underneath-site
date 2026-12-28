@@ -39,22 +39,24 @@ document.querySelectorAll(".copy").forEach((button) => {
 
 // The bar shows its wordmark only when the large one is out of view.
 (() => {
-  const nav = document.querySelector("nav"), word = document.querySelector("h1.word");
+  const nav = document.querySelector(".topbar"), word = document.querySelector("h1.word");
   if (!nav || !word || !("IntersectionObserver" in window)) { if (nav) nav.classList.remove("at-top"); return; }
   new IntersectionObserver((entries) => {
     nav.classList.toggle("at-top", entries[0].isIntersecting);
   }).observe(word);
 })();
 
-// The six links and the wordmark need room even at tablet widths.
+// The links, the languages and the wordmark need the width of a desktop.
 (() => {
   const bar = document.querySelector(".topbar");
+  if (!bar) return;
   const menu = document.querySelector(".product-menu");
   const summary = menu.querySelector("summary");
   const links = Array.from(menu.querySelectorAll('a[href^="#"]'));
+  const languages = Array.from(bar.querySelectorAll(".languages a:not([aria-current])"));
   let narrow;
   function layout(width) {
-    const small = width < 560 || (width < 820 && links.length > 3);
+    const small = width < 1100;
     if (small === narrow) return;
     narrow = small;
     menu.open = !narrow;
@@ -83,6 +85,8 @@ document.querySelectorAll(".copy").forEach((button) => {
       if (link === current) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
+    // Another language's page opens at the section in view here.
+    languages.forEach((link) => { link.hash = current ? current.hash : ""; });
   }
   addEventListener("scroll", currentSection, { passive: true });
   addEventListener("resize", currentSection);

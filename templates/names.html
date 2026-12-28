@@ -1,0 +1,10 @@
+{#- The listed languages in a sentence: "Rust and Node.js". -#}
+{%- component names(languages) -%}
+{%- set total = 0 -%}
+{%- for l in languages -%}{%- if l.listed -%}{%- set_global total = total + 1 -%}{%- endif -%}{%- endfor -%}
+{%- set n = 0 -%}
+{%- for l in languages -%}{%- if l.listed -%}
+  {%- set_global n = n + 1 -%}
+  {%- if n > 1 and n == total %} and {% elif n > 1 %}, {% endif -%}{{ l.name }}
+{%- endif -%}{%- endfor -%}
+{%- endcomponent names -%}

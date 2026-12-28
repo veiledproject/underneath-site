@@ -1,0 +1,7 @@
+{#- The top bar's switch between the languages' pages: each listed
+    language a link, the page's own marked as current. page.js points
+    the links at the section in view, since the pages share their
+    anchors. -#}
+{%- if listed > 1 %}
+    <div class="languages" role="group" aria-label="Language">{% for l in config.extra.languages %}{% if l.listed %}<a href="/{{ l.slug }}/"{% if l.slug == slug %} aria-current="page"{% endif %}>{{ l.name }}</a>{% endif %}{% endfor %}</div>
+{%- endif %}

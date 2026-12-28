@@ -9,8 +9,9 @@ and built with [Zola](https://www.getzola.org/).
 | `config.toml` | Zola's settings, the highlighting of the code samples included, and the languages the site lists, in order. |
 | `templates/base.html` | What every page shares: the head, the bar, the hero and the footer, and the build-time lookup of release information. A page may replace the social preview in its `og_image` block, as Node.js's does with `static/node/social-preview.png`. |
 | `templates/lang/<language>.html` | A language's page, such as `lang/rust.html` at `/rust/`. |
-| `templates/index.html` | The root: Underneath with no language in front, and the switch to each language's page. |
-| `templates/partials/` | Parts that several pages include: the install line, the language switch, How it works, and the policy that keeps the browser from loading anything from another host. |
+| `templates/index.html` | The root: what Underneath is, and a card that leads to each language's page. |
+| `templates/names.html` | The listed languages in a sentence, for the root's title and description. |
+| `templates/partials/` | Parts that several pages include: the install line, the bar's switch between languages, How it works, and the policy that keeps the browser from loading anything from another host. |
 | `templates/sample.html` | Marks the highlighted lines in the code panel and numbers the runs in the Async sample. |
 | `templates/sitemap.xml` | The sitemap, without unlisted languages' pages. |
 | `templates/404.html` | The page for an address that does not exist. |
@@ -47,16 +48,18 @@ and built with [Zola](https://www.getzola.org/).
   registries; the page itself loads nothing from another host.
 - **One page per language.** Each language listed in `config.toml` has
   a page at `/<language>/` that extends `templates/base.html`, so every
-  page shares the same bar, hero and footer. The root,
-  `templates/index.html`, introduces Underneath and leads to each
-  listed language. An unlisted language's page is built, but stays out
+  page shares the same bar, hero and footer. The bar switches between
+  the languages and keeps the section in view. The root,
+  `templates/index.html`, has the hero and a card for each listed
+  language, with its `summary` from `config.toml` and its sample
+  `card`, and no bar. An unlisted language's page is built, but stays out
   of the language switch, the root and the sitemap, and asks search
   engines not to index it.
 - **Code samples are highlighted at build time**, from
   `content/<language>/samples/`. The lines a sample highlights are listed in its
   fence (`hl_lines`), and in Rust's Async sample and every Node.js sample
   each run of them is numbered to match the notes beside the panel. The
-  root shows samples without notes, so it passes `pins={false}`.
+  root's cards show samples without notes, so it passes `pins={false}`.
 - **Rust's API documentation is docs.rs's.** docs.rs builds and serves
   every release published to crates.io; the page only links there.
 - **Node.js's API reference is served here**, at `/node/api/`, and each
