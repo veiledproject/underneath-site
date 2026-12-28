@@ -29,12 +29,9 @@
 .chip.builtin svg { width: 11px; height: 11px; }
 .features h3 .chip.program { flex: none; color: var(--muted); border-color: var(--edge); letter-spacing: .14em; }
 
-/* Two to a row, the fourth card takes the place beside the third. */
-@media (width > 700px) and (width <= 1100px) {
-  .transports .group.wide { grid-column: auto; }
-  .transports .wide dl { columns: 1; }
-  .transports .wide dl > div:first-child { padding-top: 0; border-top: 0; }
-}
+/* Four built in: one row where they fit, else two to a row. */
+@media (width > 700px) { .transports { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (width > 1240px) { .transports { grid-template-columns: repeat(4,minmax(0,1fr)); } }
 
 /* The bar's switch between the languages: one frame, a cell for each,
    the page's own cell lit. While the bar's wordmark is hidden, the
