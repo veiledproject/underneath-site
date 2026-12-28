@@ -412,9 +412,9 @@ pre .c { color: var(--code-comment); font-style: italic; }
 .features .group:hover { --border: var(--line-strong); }
 .features h3 {
   display: flex; align-items: baseline; gap: 12px; font: var(--site-kicker);
-  color: var(--glacier); letter-spacing: .28em; margin-bottom: 20px;
+  color: var(--glacier); letter-spacing: .28em; line-height: 1.45; margin-bottom: 20px;
 }
-.features h3 span { color: var(--ember); letter-spacing: .1em; }
+.features h3 span { flex: none; color: var(--ember); letter-spacing: .1em; }
 .features dt { font: 500 16px/1.35 var(--sans); color: var(--frost); letter-spacing: -.005em; }
 .features dt:not(:first-child) { padding-top: 11px; border-top: 1px solid rgba(140,200,230,.08); }
 .features dd { font: 400 14px/1.45 var(--sans); color: var(--muted); margin: 3px 0 11px; }
