@@ -1,7 +1,7 @@
-{#- The transports built in, for each language's section on bridges. -#}
+{#- The transports, built in and as programs, for each language's section on bridges. -#}
   <div class="features transports reveal">
     <div class="group cut">
-      <h3>obfs4 <span class="chip builtin">Built in</span></h3>
+      <h3>obfs4 <span class="chip builtin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5L6.5 12.5L13.5 4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Built in</span></h3>
       <dl>
         <dt>What the network sees</dt>
         <dd>Bytes without a pattern.</dd>
@@ -10,7 +10,7 @@
       </dl>
     </div>
     <div class="group cut">
-      <h3>webtunnel <span class="chip builtin">Built in</span></h3>
+      <h3>webtunnel <span class="chip builtin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5L6.5 12.5L13.5 4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Built in</span></h3>
       <dl>
         <dt>What the network sees</dt>
         <dd>A visit to a website.</dd>
@@ -19,12 +19,29 @@
       </dl>
     </div>
     <div class="group cut">
-      <h3>meek <span class="chip builtin">Built in</span></h3>
+      <h3>meek <span class="chip builtin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5L6.5 12.5L13.5 4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Built in</span></h3>
       <dl>
         <dt>What the network sees</dt>
         <dd>A visit to a large website.</dd>
         <dt>Where it helps</dt>
         <dd>Where nothing else works. It is slow.</dd>
+      </dl>
+    </div>
+    <div class="group cut wide">
+      <h3>Any other transport <span class="chip program">Your program</span></h3>
+      <dl>
+        <div>
+          <dt>What you can add</dt>
+          <dd>Snowflake, or any other pluggable transport that has a client program.</dd>
+        </div>
+        <div>
+          <dt>How</dt>
+          <dd>Give the program's path in <code class="i">{% if language.slug == "node" %}transports{% else %}Config::transport{% endif %}</code>. It is started when a bridge needs it.</dd>
+        </div>
+        <div>
+          <dt>What to know</dt>
+          <dd>The program makes its own connections, so the gate is asked first, and strict mode refuses it.</dd>
+        </div>
       </dl>
     </div>
   </div>
