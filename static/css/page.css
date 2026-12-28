@@ -23,6 +23,10 @@
 @media (max-width: 1100px) { .features .wide dl { columns: 2; } }
 @media (max-width: 700px) { .features .wide dl { columns: 1; } }
 
+/* What comes with the library, told apart from the ember of a version. */
+.transports h3 { align-items: center; justify-content: space-between; }
+.features h3 .chip.builtin { flex: none; color: var(--glacier); border-color: var(--line-strong); letter-spacing: .14em; }
+
 /* The bar's switch between the languages: one frame, a cell for each,
    the page's own cell lit. While the bar's wordmark is hidden, the
    switch stands in its place. */
