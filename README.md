@@ -21,7 +21,7 @@ and built with [Zola](https://www.getzola.org/).
 | `static/css/site.css`, `static/css/tokens.css`, `static/css/grain.svg` | The styles, design tokens and sky texture shared by the family's sites. |
 | `static/css/page.css` | Styles specific to Underneath, loaded after the shared styles. |
 | `static/js/tabs.js` | Shared keyboard controls for tabs and fades at the edges of scrolling content. |
-| `static/js/page.js` | The navigation, copy buttons, section transitions and relay path. |
+| `static/js/page.js` | The navigation, copy buttons and relay path. |
 | `static/js/scene.js` | The fjord scene behind the page. |
 | `static/llms.txt` | The links a coding agent needs to use Underneath, in the form of [llmstxt.org](https://llmstxt.org/). |
 | `static/` | Also holds the icons, the web manifest and the image a shared link shows. Zola copies everything here as it is. |

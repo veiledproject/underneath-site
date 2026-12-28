@@ -93,18 +93,6 @@ document.querySelectorAll(".copy").forEach((button) => {
   currentSection();
 })();
 
-// Sections fade in once, as they reach the view.
-if ("IntersectionObserver" in window) {
-  const seen = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) { entry.target.classList.add("in"); seen.unobserve(entry.target); }
-    });
-  }, { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach((el) => { seen.observe(el); });
-} else {
-  document.querySelectorAll(".reveal").forEach((el) => { el.classList.add("in"); });
-}
-
 // The circuit: a slow spotlight moves from the program to the server and
 // shows what each one can see: the segments beside it light up, the rest
 // stay dim, and the caption says it in words. Pointing at a node, or
