@@ -1,7 +1,8 @@
 {#- Zola marks each highlighted line with a background. Use the shared
     highlight and number the start of each run in the samples whose notes
     are numbered: Rust's Async sample and every Node.js sample. The root
-    passes pins=false, since it shows no notes beside its panel.
+    passes pins=false, since it shows no notes beside its panel, and so
+    does a sample whose notes number something other than its lines.
     The samples of each language are in content/<lang>/samples/.
     Each line span occupies one row in the code grid. -#}
 {%- component sample(of, name, label, pins=true) -%}

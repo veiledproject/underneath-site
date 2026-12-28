@@ -30,7 +30,8 @@ the release named in
    and run `cargo check`. A Node.js sample is checked the same way: save
    it as an `.mts` file in a new folder that has the `underneath` package
    and the libraries it imports installed, and run `tsc --noEmit` with
-   `"module": "nodenext"` and `"strict": true`.
+   `"module": "nodenext"`, `"strict": true` and `"noImplicitAny": false`,
+   since the samples are JavaScript.
 4. Run `zola build`, `python3 build/reference.py`, which downloads the
    API reference from GitHub, and
    `python3 checks/check.py` from the repository's root. The checks must

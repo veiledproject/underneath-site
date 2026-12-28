@@ -193,35 +193,7 @@
     </ol>
   </div>
 
-  <div class="features reveal">
-    <div class="group cut">
-      <h3>obfs4</h3>
-      <dl>
-        <dt>What the network sees</dt>
-        <dd>Bytes without a pattern.</dd>
-        <dt>Where it helps</dt>
-        <dd>Networks that let unknown protocols through.</dd>
-      </dl>
-    </div>
-    <div class="group cut">
-      <h3>webtunnel</h3>
-      <dl>
-        <dt>What the network sees</dt>
-        <dd>A visit to a website.</dd>
-        <dt>Where it helps</dt>
-        <dd>Networks where only the web gets through.</dd>
-      </dl>
-    </div>
-    <div class="group cut">
-      <h3>meek</h3>
-      <dl>
-        <dt>What the network sees</dt>
-        <dd>A visit to a large website.</dd>
-        <dt>Where it helps</dt>
-        <dd>Where nothing else works. It is slow.</dd>
-      </dl>
-    </div>
-  </div>
+  {% include "partials/transports.html" %}
 
   <p class="truth reveal"><b>What it can't promise</b>A transport makes blocking harder, not impossible, and a determined observer may still recognize one. Trying the listed relays, or asking openly for bridges, also shows the network that someone here is reaching for Tor. Where that puts your users at risk, ask them before the first start, and use only bridges they already have. The guide lists <a href="https://github.com/veiledproject/underneath/blob/main/docs/GUIDE.md#limitations">what can give each transport away</a>.</p>
 </section>
