@@ -237,7 +237,11 @@
         <dd>The next run connects sooner.</dd>
         <dt>Sleep and network changes</dt>
         <dd>Suspend and resume the client, and move to new circuits on a new network.</dd>
-        <dt>Outlives an outdated build</dt>
+{% if release >= 2008 %}        <dt>Finds its way back</dt>
+        <dd>When a relay on the way fails or stays silent, a new connection is tried on another path. After an outage or a move to another network, new connections go on within seconds.</dd>
+        <dt>Figures to show</dt>
+        <dd><code class="i">Session::metrics</code> says whether the session is connected, how long connections take and how much has moved. Nothing is sent to measure, and no figure names a server or a relay.</dd>
+{% endif %}        <dt>Outlives an outdated build</dt>
         <dd>When the network requires what the build lacks, the client stops and says so; your process runs on.</dd>
         <dt>Every crate answered for</dt>
         <dd>Your own checks cover only what you add.</dd>

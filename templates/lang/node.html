@@ -216,8 +216,6 @@
         <dd>A scope keeps each user's connections on circuits of their own{% if line >= 2 %}, or gives every connection a circuit of its own{% endif %}.</dd>
         <dt>The gate</dt>
         <dd>Connections to loopback, the local network and Unix sockets are reported or refused, as you choose.</dd>
-        <dt>Sleep and new networks</dt>
-        <dd>Tell the session when the machine sleeps, wakes or changes networks, and it carries on.</dd>
 {% if release >= 2007 %}        <dt>The way to Tor</dt>
         <dd>Direct, by bridges or automatic, with events that say what is tried. <code class="i">fetchBridges</code> asks the Tor Project for bridges to show your user.</dd>
         <dt>Lookups on the way to Tor</dt>
@@ -227,13 +225,19 @@
       </dl>
     </div>
     <div class="group cut">
-      <h3><span>06</span>Runs where Node.js runs</h3>
+      <h3><span>06</span>Built to last</h3>
       <dl>
         <dt>Prebuilt</dt>
         <dd>Linux with glibc or musl, macOS and Windows, on x64 and arm64 among others.</dd>
         <dt>A clear failure</dt>
         <dd>A missing addon fails with <code class="i">ERR_UNDERNEATH_BINARY</code> and the command that fixes it.</dd>
-      </dl>
+        <dt>Sleep and new networks</dt>
+        <dd>Tell the session when the machine sleeps, wakes or changes networks, and it carries on.</dd>
+{% if release >= 2008 %}        <dt>Finds its way back</dt>
+        <dd>When a relay on the way fails or stays silent, a new connection is tried on another path. After an outage or a move to another network, new connections go on within seconds.</dd>
+        <dt>Figures to show</dt>
+        <dd><code class="i">session.metrics()</code> says whether the session is connected, how long connections take and how much has moved. Nothing is sent to measure, and no figure names a server or a relay.</dd>
+{% endif %}      </dl>
     </div>
     <div class="group cut wide">
       <h3><span>07</span>Limits</h3>
