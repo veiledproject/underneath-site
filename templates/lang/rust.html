@@ -211,7 +211,7 @@
       <h3><span>05</span>Against censorship</h3>
       <dl>
 {% if release >= 2006 %}        <dt>Transports built in</dt>
-        <dd>obfs4, webtunnel and meek, each a feature that is on by default. They work in strict mode and in sandboxed sessions.</dd>
+        <dd>obfs4, webtunnel{% if release >= 2010 %}, meek, snowflake and dnstt{% else %} and meek{% endif %}, each a feature that is on by default. They work in strict mode and in sandboxed sessions.</dd>
         <dt>Looks for a way</dt>
         <dd><code class="i">Reach::automatic</code> tries the relays and bridges in turn.</dd>
         <dt>Without the listed relays</dt>
@@ -221,9 +221,9 @@
         <dt>Tried before use</dt>
         <dd><code class="i">check_bridge</code>, without touching the running session.</dd>
         <dt>Lookups on the way to Tor</dt>
-        <dd>webtunnel, meek and a request for bridges may look up a server's name outside Tor. <code class="i">Config::bridge_lookup</code> has a resolver of your own answer, or refuses it.</dd>
+        <dd>Some transports, and a request for bridges, may look up a server's name outside Tor. <code class="i">Config::bridge_lookup</code> has a resolver of your own answer, or refuses it.</dd>
         <dt>Other transports</dt>
-        <dd>Such as Snowflake, as programs your application provides. Each is checked before it runs.</dd>
+        <dd>As programs your application provides. Each is checked before it runs.</dd>
 {% else %}        <dt>Bridges</dt>
         <dd>For networks that block the listed relays.</dd>
         <dt>Pluggable transports</dt>
@@ -259,7 +259,7 @@
 {% if release >= 2006 %}<section class="wrap block reveal" id="bridges">
   <div class="kicker">Bridges</div>
   <h2>Where Tor is blocked, look for another way.</h2>
-  <p class="sub">Some networks block the relays that Tor lists. Bridges are relays that aren't listed, and a transport disguises the connection to one. Underneath has three transports built in: no helper program to ship, nothing more for your users to install. One setting lets a session look for a way that works.</p>
+  <p class="sub">Some networks block the relays that Tor lists. Bridges are relays that aren't listed, and a transport disguises the connection to one. Underneath has {% if release >= 2010 %}five{% else %}three{% endif %} transports built in: no helper program to ship, nothing more for your users to install. One setting lets a session look for a way that works.</p>
 
   <div class="code-grid">
     <div class="tab-set term cut reveal" role="group" aria-label="Samples for bridges">

@@ -1,5 +1,6 @@
 {#- Plain bridges and the transports, built in and as programs, for each language's section on bridges. -#}
-  <div class="features transports reveal">
+{%- set five = language.slug == "rust" and release >= 2010 %}
+  <div class="features transports{% if five %} six{% endif %} reveal">
     <div class="group cut">
       <h3>Plain <span class="chip builtin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5L6.5 12.5L13.5 4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Built in</span></h3>
       <dl>
@@ -33,15 +34,33 @@
         <dt>What the network sees</dt>
         <dd>A visit to a large website.</dd>
         <dt>Where it helps</dt>
-        <dd>Where nothing else works. It is slow.</dd>
+        <dd>{% if five %}Networks where only large websites get through.{% else %}Where nothing else works. It is slow.{% endif %}</dd>
       </dl>
     </div>
-    <div class="group cut wide">
+{% if five %}    <div class="group cut">
+      <h3>snowflake <span class="chip builtin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5L6.5 12.5L13.5 4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Built in</span></h3>
+      <dl>
+        <dt>What the network sees</dt>
+        <dd>A call between browsers.</dd>
+        <dt>Where it helps</dt>
+        <dd>Networks that find and block bridges. It goes through volunteers' machines.</dd>
+      </dl>
+    </div>
+    <div class="group cut">
+      <h3>dnstt <span class="chip builtin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5L6.5 12.5L13.5 4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Built in</span></h3>
+      <dl>
+        <dt>What the network sees</dt>
+        <dd>Questions to a DNS resolver.</dd>
+        <dt>Where it helps</dt>
+        <dd>Networks that let nothing out but name lookups. It is slow.</dd>
+      </dl>
+    </div>
+{% endif %}    <div class="group cut wide">
       <h3>Any other transport <span class="chip program">Your program</span></h3>
       <dl>
         <div>
           <dt>What you can add</dt>
-          <dd>Snowflake, or any other pluggable transport that has a client program.</dd>
+          <dd>{% if five %}Conjure{% else %}Snowflake{% endif %}, or any other pluggable transport that has a client program.</dd>
         </div>
         <div>
           <dt>How</dt>
