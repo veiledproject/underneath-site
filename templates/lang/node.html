@@ -157,7 +157,7 @@
       <h3><span>01</span>Node's own modules</h3>
       <dl>
         <dt>net, tls, http and https</dt>
-        <dd>The same classes, methods and events as Node's, with TLS and HTTP run by Node.js itself.</dd>
+        <dd>The same shapes, methods and events as Node's, with TLS and HTTP run by Node.js itself.</dd>
         <dt>HTTP/2</dt>
         {% if line >= 2 %}<dd>For <code class="i">http2.connect</code>, and for <code class="i">fetch</code> on every Node.js the package supports, where the server offers it.</dd>{% else %}<dd>For <code class="i">http2.connect</code> and for <code class="i">fetch</code>, where the server offers it.</dd>{% endif %}
         <dt>dns</dt>
@@ -219,7 +219,7 @@
 {% if release >= 2007 %}        <dt>The way to Tor</dt>
         <dd>Direct, by bridges or automatic, with events that say what is tried. <code class="i">fetchBridges</code> asks the Tor Project for bridges to show your user.</dd>
         <dt>Lookups on the way to Tor</dt>
-        <dd>webtunnel, meek and a request for bridges may look up a server's name outside Tor. <code class="i">bridgeLookup</code> has a function of your own answer, or refuses it.</dd>
+        <dd>{% if release >= 2010 %}Every built-in transport but obfs4, and a request for bridges,{% else %}webtunnel, meek and a request for bridges{% endif %} may look up a server's name outside Tor. <code class="i">bridgeLookup</code> has a function of your own answer, or refuses it.</dd>
 {% endif %}        <dt>Tests in memory</dt>
         <dd><code class="i">TestSession</code> runs every connection in memory, with routes and faults: no network and no Tor.</dd>
       </dl>
@@ -248,7 +248,7 @@
         </div>
         <div>
           <dt>Only what goes through the package</dt>
-          <dd>Code that imports <code class="i">node:net</code>, <code class="i">node:tls</code> or <code class="i">node:dns</code>, or passes an agent of its own, still uses Node's own networking, even after <code class="i">useForDefaults()</code>. The lock stops it, on Node.js 25 or later.</dd>
+          <dd>Code that imports <code class="i">node:net</code>, <code class="i">node:tls</code>, <code class="i">node:http2</code> or <code class="i">node:dns</code>, or passes an agent of its own, still uses Node's own networking, even after <code class="i">useForDefaults()</code>. So does a worker thread that hasn't made that call itself. The lock stops it, on Node.js 25 or later.</dd>
         </div>
         <div>
           <dt>No UDP through Tor</dt>
@@ -269,7 +269,7 @@
 {% if release >= 2007 %}<section class="wrap block reveal" id="bridges">
   <div class="kicker">Bridges</div>
   <h2>Where Tor is blocked, look for another way.</h2>
-  <p class="sub">Some networks block the relays that Tor lists. Bridges are relays that aren't listed, and a transport disguises the connection to one. The package has three transports built in, on every platform: no helper program to ship, nothing more to install. One option lets a session look for a way that works.</p>
+  <p class="sub">Some networks block the relays that Tor lists. Bridges are relays that aren't listed, and a transport disguises the connection to one. The package has {% if release >= 2010 %}five{% else %}three{% endif %} transports built in, on every platform: no helper program to ship, nothing more to install. One option lets a session look for a way that works.</p>
 
   <div class="code-grid">
     <div class="tab-set term cut reveal" role="group" aria-label="Samples for bridges">
