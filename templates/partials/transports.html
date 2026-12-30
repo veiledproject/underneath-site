@@ -1,5 +1,5 @@
 {#- Plain bridges and the transports, built in and as programs, for each language's section on bridges. -#}
-{%- set five = language.slug == "rust" and release >= 2010 %}
+{%- set five = release >= 2010 %}
   <div class="features transports{% if five %} six{% endif %} reveal">
     <div class="group cut">
       <h3>Plain <span class="chip builtin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5L6.5 12.5L13.5 4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Built in</span></h3>
