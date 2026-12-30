@@ -39,8 +39,10 @@ applies here.
 4. Run `zola build`, `python3 build/links.py`, which points `llms.txt` at
    the releases shown, `python3 build/reference.py`, which downloads the
    API reference from GitHub, and
-   `python3 checks/check.py` from the repository's root. The checks must
-   report no problems.
+   `python3 checks/pages/files.py` from the repository's root. The checks must
+   report no problems. After a change to how a page looks
+   or behaves, run `node checks/pages/browser.mjs --shots shots public` too,
+   and look at the pictures.
 
 Never write a version or a minimum Rust into the page: the build reads
 them from crates.io.
@@ -62,7 +64,7 @@ form, since a squash merge makes it the commit's first line.
 | `scene` | The animation in `static/js/scene.js` and its styles. |
 | `icons` | The favicons, icons and web manifest in `static/`. |
 | `links` | `build/links.py`, and how the site links to the documents of a release. |
-| `checks` | `checks/check.py` and `checks/generated.txt`. |
+| `checks` | `checks/`. |
 | `reference` | `build/reference.py`, which serves the API reference of each release of Underneath for Node.js from the release's assets. |
 | `ci` | The workflow in `.github/workflows/`. |
 | `deps` | The pinned actions and the Zola image; Dependabot uses this area. |

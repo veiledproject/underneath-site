@@ -1,0 +1,5 @@
+{
+  "site": "https://underneath.dev",
+  "leave": ["/node/api/"],
+  "later": [{ "page": "/node/api/", "why": "build/reference.py downloads it before the site is published" }]
+}
