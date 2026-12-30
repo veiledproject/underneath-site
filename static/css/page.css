@@ -39,6 +39,7 @@
 .topbar .wrap:has(.languages) { justify-content: flex-start; }
 .languages { display: flex; flex: none; border: 1px solid var(--edge); transition: transform .5s ease; margin-left: 12px; }
 .topbar.at-top .languages { transform: translateX(-130px); }
+@media (scripting: none) { .topbar.at-top .languages { transform: none; } }
 .languages a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
 .languages a + a { border-left: 1px solid var(--edge); }
 .languages a:hover { color: var(--glacier); background: var(--site-wash); }
