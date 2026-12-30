@@ -205,7 +205,7 @@
         <dt>Moving over</dt>
         <dd><code class="i">watch()</code> warns of each connection Node.js still opens by itself.</dd>{% if line >= 2 %}
         <dt>Step by step</dt>
-        <dd>The guide's <a href="https://github.com/veiledproject/underneath-node/blob/main/docs/hardening.md">Hardening an application</a> takes an application from the first import to the lock.</dd>{% endif %}
+        <dd>The guide's <a href="{{ docs }}/docs/hardening.md">Hardening an application</a> takes an application from the first import to the lock.</dd>{% endif %}
       </dl>
       <p class="note">The lock admits every native addon, not this one alone, and child processes and workers can be given flags of their own.</p>
     </div>
@@ -259,7 +259,7 @@
           <dd>The package cannot solve or ask for proof of work, so a service that asks for it under attack may be slow to reach.</dd>
         </div>
       </dl>
-      <p class="note">The guide's <a href="https://github.com/veiledproject/underneath-node/blob/main/docs/limitations.md">Limitations</a> lists every limit, down to single calls.</p>
+      <p class="note">The guide's <a href="{{ docs }}/docs/limitations.md">Limitations</a> lists every limit, down to single calls.</p>
     </div>
   </div>
 </section>
@@ -325,7 +325,7 @@
 
   {% include "partials/transports.html" %}
 
-  <p class="truth reveal"><b>What it can't promise</b>A transport makes blocking harder, not impossible, and a determined observer may still recognize one. Trying the listed relays, or asking openly for bridges, also shows the network that someone here is reaching for Tor. Where that puts your users at risk, ask them before the first start, and use only bridges they already have. No bridge comes with the package. The guide shows <a href="https://github.com/veiledproject/underneath-node/blob/main/docs/reaching-tor.md#what-the-network-can-see">what the network can see</a> of each step.</p>
+  <p class="truth reveal"><b>What it can't promise</b>A transport makes blocking harder, not impossible, and a determined observer may still recognize one. Trying the listed relays, or asking openly for bridges, also shows the network that someone here is reaching for Tor. Where that puts your users at risk, ask them before the first start, and use only bridges they already have. No bridge comes with the package. The guide shows <a href="{{ docs }}/docs/reaching-tor.md#what-the-network-can-see">what the network can see</a> of each step.</p>
 </section>
 {% endif %}
 <section class="wrap block call reveal" id="docs">
@@ -335,11 +335,11 @@
   {% include "partials/install.html" %}
   <p class="sub"><code class="i">pnpm add underneath</code> and <code class="i">yarn add underneath</code> work the same way, Plug'n'Play included.{% if not released %} Not on npm yet: the first release, and its API reference, are in preparation.{% endif %} Underneath for Node.js is built on <a href="/rust/">Underneath</a>, the networking library for Rust.</p>
   <div class="links">
-    <a class="btn cut primary" href="https://github.com/veiledproject/underneath-node/blob/main/docs/README.md">Read the guide</a>
+    <a class="btn cut primary" href="{{ docs }}/docs/README.md">Read the guide</a>
 {% if released %}    <a class="btn cut" href="/node/api/">API reference</a>
 {% endif %}    <a class="btn cut" href="https://github.com/veiledproject/underneath-node"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
   </div>
-  <p class="sub">Using a coding agent? The package comes with a skill for it. <a href="https://github.com/veiledproject/underneath-node/blob/main/docs/getting-started.md#with-a-coding-agent">Add one line to your project's instructions</a>, so that it reads the skill before it writes network code.</p>
+  <p class="sub">Using a coding agent? The package comes with a skill for it. <a href="{{ docs }}/docs/getting-started.md#with-a-coding-agent">Add one line to your project's instructions</a>, so that it reads the skill before it writes network code.</p>
 </section>
 {% endblock main %}
 {% block foot_licence %}

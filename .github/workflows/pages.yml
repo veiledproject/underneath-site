@@ -45,6 +45,8 @@ jobs:
           docker build --quiet --tag zola .github/zola
           docker run --rm --user "$(id -u):$(id -g)" \
             --volume "$PWD:/site" --workdir /site zola build
+      - name: Link llms.txt to the releases
+        run: python3 build/links.py public
       - name: Serve the API reference
         # Downloads the reference of each release of Underneath for
         # Node.js, checks its digest, and serves the newest at /node/api/.

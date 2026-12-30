@@ -43,6 +43,14 @@
 {#- The same with the patch, 2006 for 0.2.6 and 1000000 for 1.0.0, for
     what a patch release adds. -#}
 {%- set release = line * 1000 + patch -%}
+{#- The package's documents as the shown release has them: main can
+    describe what is not released yet. -#}
+{%- set docs = "" -%}
+{%- if language -%}
+  {%- set tag = "main" -%}
+  {%- if released -%}{%- set_global tag = "v" ~ version -%}{%- endif -%}
+  {%- set_global docs = language.repo ~ "/blob/" ~ tag -%}
+{%- endif -%}
 {#- While the root shows a language's page, that page's own address
     points search engines to the root. -#}
 {%- if language and (config.extra.root | default(value="")) == language.slug -%}

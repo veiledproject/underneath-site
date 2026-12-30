@@ -32,7 +32,8 @@ the release named in
    and the libraries it imports installed, and run `tsc --noEmit` with
    `"module": "nodenext"`, `"strict": true` and `"noImplicitAny": false`,
    since the samples are JavaScript.
-4. Run `zola build`, `python3 build/reference.py`, which downloads the
+4. Run `zola build`, `python3 build/links.py`, which points `llms.txt` at
+   the releases shown, `python3 build/reference.py`, which downloads the
    API reference from GitHub, and
    `python3 checks/check.py` from the repository's root. The checks must
    report no problems.
@@ -56,6 +57,7 @@ form, since a squash merge makes it the commit's first line.
 | `style` | `static/css/`. |
 | `scene` | The animation in `static/js/scene.js` and its styles. |
 | `icons` | The favicons, icons and web manifest in `static/`. |
+| `links` | `build/links.py`, and how the site links to the documents of a release. |
 | `checks` | `checks/check.py` and `checks/generated.txt`. |
 | `reference` | `build/reference.py`, which serves the API reference of each release of Underneath for Node.js from the release's assets. |
 | `ci` | The workflow in `.github/workflows/`. |

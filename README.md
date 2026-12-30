@@ -25,6 +25,7 @@ and built with [Zola](https://www.getzola.org/).
 | `static/js/scene.js` | The fjord scene behind the page. |
 | `static/llms.txt` | The links a coding agent needs to use Underneath, in the form of [llmstxt.org](https://llmstxt.org/). |
 | `static/` | Also holds the icons, the web manifest and the image a shared link shows. Zola copies everything here as it is. |
+| `build/links.py` | Run after the build: points the links of `llms.txt` at the releases that the pages show. |
 | `build/reference.py` | Run after the build: downloads the API reference of each release of Underneath for Node.js and serves the newest at `/node/api/`. |
 | `checks/check.py` | The checks the built page must pass. |
 | `checks/generated.txt` | The folders of the built site that another tool wrote, which the checks read only for what they load. |
@@ -46,6 +47,10 @@ and built with [Zola](https://www.getzola.org/).
   interface may still change. A failed read fails the build, so a page
   never shows a state it could not check. Only the build reads the
   registries; the page itself loads nothing from another host.
+- **Links lead to the documents of the release shown**, by its tag, since
+  `main` can describe what is not released yet. In a page, start such a link
+  with `{{ docs }}`. In `static/llms.txt`, write `main`: `build/links.py` puts
+  the tag in its place.
 - **One page per language.** Each language listed in `config.toml` has
   a page at `/<language>/` that extends `templates/base.html`, so every
   page shares the same bar, hero and footer. The bar switches between
@@ -97,6 +102,7 @@ and Python 3.9 or later. The build reads crates.io,
 npm and GitHub, so it needs the network.
 
     zola build
+    python3 build/links.py
     python3 build/reference.py
     python3 checks/check.py
 
