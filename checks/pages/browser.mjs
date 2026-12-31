@@ -560,8 +560,9 @@ async function asOthers(chrome, base, name, { shots, before, ready, contrast: as
     // The first of the whole page changes the size of its window, and so is no measure.
     await page.shot(undefined, { whole: true, blank: true });
     const one = await page.shot(undefined, { whole: true, blank: true });
-    // At uneven times, since what blinks may look the same at even ones.
-    for (const time of [150, 350, 600]) {
+    // At uneven times, since what blinks may look the same at even ones, and at several,
+    // since a busy machine moves them.
+    for (const time of [150, 350, 600, 250, 450]) {
       await page.run(`new Promise((done) => setTimeout(done, ${time}))`);
       const other = await page.shot(undefined, { whole: true, blank: true });
       const what = one.equals(other) ? "" : await page.beside(DIFFERS, one.toString("base64"), other.toString("base64"));
