@@ -17,7 +17,7 @@
  "programmingLanguage": [{% for l in config.extra.languages %}{% if l.listed %}{% if not loop.first %}, {% endif %}"{{ l.name }}"{% endif %}{% endfor %}],
  "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
  "keywords": ["networking", "anonymity", "privacy", "security", "Tor"],
- "isPartOf": {"@type": "Organization", "name": "The Veiled Project", "url": "https://veiledproject.org/"}}
+ "publisher": {"@type": "Organization", "name": "The Veiled Project", "url": "https://veiledproject.org/"}}
 </script>
 {% endblock jsonld %}
 {% block lede %}

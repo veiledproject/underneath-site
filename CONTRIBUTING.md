@@ -29,9 +29,8 @@ applies here.
    Check the bar before and after the large wordmark scrolls away.
    Try the code tabs with the keyboard and with JavaScript off.
 3. If you changed a code sample, build it against Underneath: put the
-   sample in a new binary crate that depends on Underneath (before its
-   first release, `underneath = { git = "https://github.com/veiledproject/underneath" }`),
-   and run `cargo check`. A Node.js sample is checked the same way: save
+   sample in a new binary crate that depends on Underneath
+   (`cargo add underneath`), and run `cargo check`. A Node.js sample is checked the same way: save
    it as an `.mts` file in a new folder that has the `underneath` package
    and the libraries it imports installed, and run `tsc --noEmit` with
    `"module": "nodenext"`, `"strict": true` and `"noImplicitAny": false`,
