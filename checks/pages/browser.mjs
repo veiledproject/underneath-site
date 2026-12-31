@@ -57,6 +57,7 @@
 //
 //   { "sizes": [[1440, 813], [768, 1024], [390, 844], [320, 568]],
 //     "webgl": true,
+//     "ready": "main .loaded",
 //     "weight": { "bytes": 500000, "requests": 30 },
 //     "contrast": { "large": 4.5, "disabled": 4.5 },
 //     "leave": ["/api/"],
@@ -64,6 +65,9 @@
 //
 // `webgl` draws 3D in software, which makes every page slower. Without it a page that
 // asks for WebGL has an error, since it is not tried as readers see it.
+//
+// `ready` is a selector, for pages that a server or a socket fills: each try waits up to
+// 10 s until it shows, but for those without scripts and in WebKit.
 //
 // `contrast` asks for more than the above, of `text` and of `large` text, and measures
 // `disabled` text too.
@@ -99,10 +103,11 @@ function read(text) {
     throw new Wrong(`the rules: ${what}`);
   };
   for (const key of Object.keys(rules)) {
-    if (!["sizes", "weight", "webgl", "leave", "allow", "site", "later", "contrast"].includes(key)) wrong(`no key ${key}`);
+    if (!["sizes", "weight", "webgl", "leave", "allow", "site", "later", "contrast", "ready"].includes(key)) wrong(`no key ${key}`);
   }
-  const { sizes = SIZES, weight = {}, leave = [], allow = [], later = [], webgl = false, contrast = {} } = rules;
+  const { sizes = SIZES, weight = {}, leave = [], allow = [], later = [], webgl = false, contrast = {}, ready = "" } = rules;
   if (typeof webgl !== "boolean") wrong("webgl is true or false");
+  if (typeof ready !== "string" || ("ready" in rules && !ready.trim())) wrong("ready is a selector");
   for (const [key, most] of Object.entries(weight)) {
     if (!["bytes", "requests"].includes(key) || !Number.isInteger(most) || most < 1) wrong("weight has bytes and requests");
   }
@@ -123,7 +128,7 @@ function read(text) {
     if (![...CHECKS, ...OTHERS].includes(one.check)) wrong(`no check ${one.check}`);
     if (!/^=?\//.test(one.page) || !one.why.trim()) wrong("an exception needs a path and a reason");
   }
-  return { sizes, weight, webgl, contrast: { ...least, disabled: 0, ...contrast }, leave, later, allow: allow.filter((one) => CHECKS.includes(one.check)) };
+  return { sizes, weight, webgl, ready, contrast: { ...least, disabled: 0, ...contrast }, leave, later, allow: allow.filter((one) => CHECKS.includes(one.check)) };
 }
 
 function pagesOf(folder) {
@@ -397,7 +402,17 @@ function heard(page, base, how, say) {
   for (const one of new Set(others)) say("hosts", how, one.slice(0, 120), one);
 }
 
-async function atSizes(chrome, base, name, { sizes, shots, before, webgl, weight = {} }, say) {
+/** Opens an address, and waits until what the rules name under `ready` can be seen. */
+async function visit(page, url, ready, ms) {
+  await page.go(url, ms);
+  if (!ready) return;
+  const there = `new Promise((done) => { const end = performance.now() + 10000, look = () => {
+    if (document.querySelector(${JSON.stringify(ready)})?.checkVisibility({ visibilityProperty: true })) done(true);
+    else if (performance.now() > end) done(false); else setTimeout(look, 50); }; look(); })`;
+  if (!(await page.run(there))) throw new Error(`${ready}, which the rules have as ready, does not show within 10 s`);
+}
+
+async function atSizes(chrome, base, name, { sizes, shots, before, webgl, ready, weight = {} }, say) {
   const page = await open({ chrome });
   if (before) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: before });
   await page.send("Page.addScriptToEvaluateOnNewDocument", { source: SHIFT });
@@ -405,7 +420,7 @@ async function atSizes(chrome, base, name, { sizes, shots, before, webgl, weight
   for (const [W, H] of sizes) {
     const at = `${W}x${H}`;
     await page.size(W, H, 1, W < 800);
-    await page.go(new URL(name, base).href, 300);
+    await visit(page, new URL(name, base).href, ready, 300);
     for (const [what, most] of W === sizes[0][0] && H === sizes[0][1] ? Object.entries(weight) : []) {
       if (page.weight[what] > most) say("weight", at, `${page.weight[what]} ${what}, of ${most} at most`);
     }
@@ -500,7 +515,7 @@ async function fonts(page, say) {
   }
 }
 
-async function asOthers(chrome, base, name, { shots, before, contrast: asked }, say) {
+async function asOthers(chrome, base, name, { shots, before, ready, contrast: asked }, say) {
   const page = await open({ chrome, W: 1024, H: 768 });
   if (before) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: before });
   const url = new URL(name, base).href;
@@ -518,7 +533,7 @@ async function asOthers(chrome, base, name, { shots, before, contrast: asked }, 
       if (!told.has(check + what)) say(check, at, what, address);
       told.add(check + what);
     });
-  await page.go(url);
+  await visit(page, url, ready);
   const words = await page.run(TEXT(false));
   const known = new Set();
   // From the top, as someone who came with a keyboard.
@@ -537,7 +552,7 @@ async function asOthers(chrome, base, name, { shots, before, contrast: asked }, 
   await fonts(page, say);
   listen("1024x768");
   await page.media({ "prefers-reduced-motion": "reduce" });
-  await page.go(url, 300);
+  await visit(page, url, ready, 300);
   await page.run(`(async () => { ${REST} })()`);
   const runs = [await page.run(RUNS), await page.run(PLAYS)].filter(Boolean).join(", ");
   if (runs) say("motion", "reduced motion", runs);
@@ -563,14 +578,14 @@ async function asOthers(chrome, base, name, { shots, before, contrast: asked }, 
     ["light scheme", { "prefers-color-scheme": "light" }],
   ]) {
     await page.media(settings);
-    await page.go(url);
+    await visit(page, url, ready);
     await seen("colours", how);
     listen(how);
   }
   let dark, weak;
   for (const scheme of ["dark", "light"]) {
     await page.media({ "prefers-reduced-motion": "reduce", "prefers-color-scheme": scheme });
-    await page.go(url);
+    await visit(page, url, ready);
     await page.run(`(async () => { ${REST} })()`);
     const now = [await page.run(LOOKS), (await page.shot(undefined, { blank: true })).toString("base64")];
     const isSame = dark?.[0] === now[0] && !(await page.beside(DIFFERS, dark[1], now[1]));
@@ -631,7 +646,12 @@ async function main(words) {
   const web = address ? { url: address.href, close() {} } : await serve(site);
   const chrome = await launch(rules.webgl ? { flags: soft } : {});
   const found = new Set(),
-    used = new Set();
+    used = new Set(),
+    unfinished = new Set();
+  const broke = (name, error) => {
+    found.add(`${name}: ${error.message}`);
+    unfinished.add(name);
+  };
   // `at` is the address that a problem is about. One without is nobody else's.
   const tell = (name, check, how, what, at) => {
     const there = URL.canParse(at) ? new URL(at) : null;
@@ -645,19 +665,22 @@ async function main(words) {
     return [
       () => atSizes(chrome, web.url, name, how, say),
       () => asOthers(chrome, web.url, name, how, say),
-    ].map((job) => () => job().catch((error) => found.add(`${name}: ${error.message}`)));
+    ].map((job) => () => job().catch((error) => broke(name, error)));
   });
   // Of what another tool wrote, one page tells whether it works where it was put.
   const samples = named.length ? [] : rules.leave.map((one) => all.find((page) => under(page, one))).filter(Boolean);
   for (const name of new Set(samples)) {
     const say = (check, ...problem) => ["errors", "hosts", "blank"].includes(check) && tell(name, check, ...problem);
     const job = () => atSizes(chrome, web.url, name, { sizes: rules.sizes.slice(0, 1), before, webgl: rules.webgl }, say);
-    jobs.push(() => job().catch((error) => found.add(`${name}: ${error.message}`)));
+    jobs.push(() => job().catch((error) => broke(name, error)));
   }
   try {
     const webkit = options.webkit ? inWebkit(web.url, pages, how, tell) : null;
     // It is waited for below, whatever becomes of the rest.
-    webkit?.catch((error) => found.add(error.message));
+    webkit?.catch((error) => {
+      found.add(error.message);
+      for (const name of pages) unfinished.add(name);
+    });
     await Promise.all(
       Array.from({ length: Math.min(10, cpus().length) }, async () => {
         for (let job; (job = jobs.shift()); ) await job();
@@ -669,7 +692,9 @@ async function main(words) {
     web.close();
   }
   if (!named.length) {
-    for (const one of rules.allow) if (!used.has(one)) found.add(`${one.page}: nothing needs its exception for ${one.check}`);
+    // Of a page that wasn't tried to its end, nobody knows what it needs.
+    const known = (one) => ![...unfinished].some((name) => under(name, one.page));
+    for (const one of rules.allow) if (!used.has(one) && known(one)) found.add(`${one.page}: nothing needs its exception for ${one.check}`);
   }
   for (const one of [...found].sort()) console.log(one);
   console.log(`${pages.length} pages tried, ${found.size} problems`);

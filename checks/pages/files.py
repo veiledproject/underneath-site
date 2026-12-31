@@ -87,7 +87,7 @@ ITS_CHECKS = ("errors", "hosts", "width", "moves", "blank", "weight", "scripts",
 # Those whose exception may be for one host.
 OF_A_HOST = ("loads", "hosts", "errors")
 KEYS = {"site": str, "leave": list, "later": list, "allow": list, "sizes": list, "weight": dict,
-        "webgl": bool, "contrast": dict}
+        "webgl": bool, "contrast": dict, "ready": str}
 UNFILLED = re.compile(r"\{[{%#]")
 
 # Elements that have no closing tag, in HTML and in inline SVG.
