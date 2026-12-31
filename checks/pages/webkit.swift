@@ -145,7 +145,8 @@ func main() async {
   guard let first = asked.pages.first, let host = first.host(), asked.sizes.allSatisfy({ $0.count == 2 }) else {
     fail("no page, or a size is not [width, height]")
   }
-  let origin = "^http://" + NSRegularExpression.escapedPattern(for: host) + "[:/]"
+  // A blob of the page has the address of the page in its own.
+  let origin = "^(blob:)?http://" + NSRegularExpression.escapedPattern(for: host) + "[:/]"
   let own = String(decoding: try! JSONEncoder().encode(origin), as: UTF8.self)
   let rules = """
     [{"trigger": {"url-filter": ".*"}, "action": {"type": "block"}},
