@@ -546,7 +546,9 @@ def read_rules(file):
             of_a_host = {"host"} if isinstance(one, dict) and name == "allow" and one.get("check") in OF_A_HOST and "host" in one else set()
             if of_a_host and not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", str(one["host"])):
                 raise Wrong(f"{one['host']} is no name of a host")
-            if not isinstance(one, dict) or set(one) != keys | of_a_host or not all(isinstance(v, str) and v.strip() for v in one.values()):
+            # What these two may hold is held by browser.mjs, whose checks alone take them.
+            of_a_browser = set(one) & {"message", "browser"} if isinstance(one, dict) and name == "allow" and one.get("check") in ITS_CHECKS else set()
+            if not isinstance(one, dict) or set(one) != keys | of_a_host | of_a_browser or not all(isinstance(v, str) and v.strip() for v in one.values()):
                 raise Wrong(f"an entry of {name} has {', '.join(sorted(keys))}")
             if not one["page"][name == "allow" and one["page"].startswith("="):].startswith("/") or one.get("check", "form") not in CHECKS + ITS_CHECKS:
                 raise Wrong(f"{one} names no path, or no check")

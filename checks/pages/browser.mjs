@@ -8,8 +8,13 @@
 //                   checks/pages/rules.json, which need not be there
 //   --shots FOLDER  keeps a picture of every screen of every page at every size.
 //                   Look at them: the measures miss what an eye sees at once
+//   --against FOLDER  holds the pictures to those in FOLDER, which --shots kept of
+//                   another build, and fails where a page looks different. Needs --shots,
+//                   and leaves there a picture of where, NAME-differs.png
 //   --webkit        tries the pages in Safari's engine as well, on a Mac: errors,
 //                   hosts, width and blank, by webkit.swift beside this file
+//   --firefox       tries them in Firefox as well, for the same. FIREFOX names the
+//                   program where it is not found
 //   --complete      what the rules name under later has to be there: for a site that is
 //                   about to be published
 //   --before FILE   a script that runs in every page before its own, such as one that
@@ -61,10 +66,14 @@
 //     "weight": { "bytes": 500000, "requests": 30 },
 //     "contrast": { "large": 4.5, "disabled": 4.5 },
 //     "leave": ["/api/"],
-//     "allow": [{ "page": "/map/", "check": "width", "why": "a map scrolls" }] }
+//     "allow": [{ "page": "/map/", "check": "width", "why": "a map scrolls" },
+//               { "page": "=/play/", "check": "errors", "message": "the sound is off",
+//                 "browser": "firefox", "why": "Firefox plays nothing before a click" }] }
 //
-// `webgl` draws 3D in software, which makes every page slower. Without it a page that
-// asks for WebGL has an error, since it is not tried as readers see it.
+// Chrome has 20 s for each answer: to load a page at one size, or to take one picture.
+// `webgl` draws 3D in software, which makes every page slower, so an answer may then take
+// 60 s. Without it a page that asks for WebGL has an error, since it is not tried as
+// readers see it. Firefox has the same time, and WebKit 20 s to load a page at one size.
 //
 // `ready` is a selector, for pages that a server or a socket fills: each try waits up to
 // 10 s until it shows, but for those without scripts and in WebKit.
@@ -77,23 +86,51 @@
 // everything below it, or as "=/" for that page alone, needs its reason, and is itself an error once nothing needs it.
 // One for hosts or errors may name a "host" as well, and then excuses only what is asked of
 // that one by https. Chrome still does not reach it, so the page is seen without.
+//
+// With a "message" it excuses only the problems that have this text in what is printed after
+// the name of the check, as it is written there. Every other problem of that check still
+// fails. The text has 8 characters or more. Leave out what changes, such as a number.
+// With a "browser", chrome, webkit or firefox, it holds in that one alone, and is no error
+// where that one isn't tried. Two browsers rarely word a message in the same way.
+//
+// For the pictures a page is held still, so that two runs on one build give the same: its
+// clock starts at one date and goes on in steps, chance is the same each time, what moves
+// has ended or stands at its beginning, and a film shows its first frame. A page of a
+// server keeps the date of today. Not held still: a GIF that moves, and a clock in a worker.
+// Two pictures are the same where fewer than 10 points differ by more than 2 of 255.
 // The keys `site` and `later`, and other checks, are for files.py.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { cpus } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import { cpus, tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { launch, open, PIXELS, REST, serve, soft } from "./chrome.mjs";
+import { launch, open, PIXELS, REST, serve, soft, wait } from "./chrome.mjs";
 
 const CHECKS = ["errors", "hosts", "width", "moves", "blank", "weight", "scripts", "motion", "colours", "contrast", "focus", "fonts"];
 const OTHERS = ["loads", "policy", "metadata", "form"];
+// What the other browsers are tried for.
+const FEW = ["errors", "hosts", "width", "blank"];
 const SIZES = [
   [1440, 813],
   [768, 1024],
   [390, 844],
   [320, 568],
 ];
+
+// The date on a page while its pictures are taken.
+const DATE = Date.UTC(2030, 0, 1, 12);
+// How far a colour may be from what it was, of 255, and how few points may be further, for
+// a picture to count as the same: Chrome doesn't draw every shade alike twice.
+const NEAR = 2;
+const POINTS = 10;
+// The file beside the pictures that says what each is of.
+const LIST = "pictures.json";
+// How many pages WebKit and Firefox try at once, and how many seconds WebKit gives one
+// to load at one size.
+const TOGETHER = 4;
+const LOADS = 20;
 
 class Wrong extends Error {}
 
@@ -120,12 +157,18 @@ function read(text) {
   }
   if (!leave.every((one) => typeof one === "string" && one.startsWith("/"))) wrong("leave has paths that begin with /");
   for (const one of allow) {
-    const { host, ...rest } = one;
+    const { host, message, browser, ...rest } = one;
     if (Object.keys(rest).sort().join() !== "check,page,why") wrong("an exception has page, check and why");
     if (host !== undefined && !(["loads", "hosts", "errors"].includes(one.check) && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host))) {
       wrong("an exception for loads, hosts or errors may name a host");
     }
     if (![...CHECKS, ...OTHERS].includes(one.check)) wrong(`no check ${one.check}`);
+    if (message !== undefined && !(CHECKS.includes(one.check) && typeof message === "string" && message.trim().length >= 8 && !message.includes("\n"))) {
+      wrong("the message of an exception is a line of 8 characters or more, for a check of browser.mjs");
+    }
+    if (browser !== undefined && !(browser === "chrome" ? CHECKS : ["webkit", "firefox"].includes(browser) ? FEW : []).includes(one.check)) {
+      wrong(`the browser of an exception is chrome, or webkit or firefox for ${FEW.join(", ")}`);
+    }
     if (!/^=?\//.test(one.page) || !one.why.trim()) wrong("an exception needs a path and a reason");
   }
   return { sizes, weight, webgl, ready, contrast: { ...least, disabled: 0, ...contrast }, leave, later, allow: allow.filter((one) => CHECKS.includes(one.check)) };
@@ -361,7 +404,112 @@ const LETTERS = `(async () => { const plain = (name) => name.trim().replace(/^["
   return [...ways.values()].map(({ first, letters }) => [first, [...letters]]);
 })()`;
 
+// Runs before a page's own scripts, and gives them a clock that stands until `__step`
+// moves it, and the same chance each time. `from` is the date at its beginning.
+const CLOCK = (from) => `(() => {
+  const frame = requestAnimationFrame.bind(window), Real = Date, start = ${from} ?? Real.now();
+  const timers = new Map(), frames = new Map(), { port1, port2 } = new MessageChannel();
+  let now = 0, last = 0, asked = 0;
+  // Who waits in a loop for the time to pass would wait for ever.
+  const clock = () => (++asked > 1000 ? (now += 0.1) : now);
+  const later = (does, ms, args, every) => (timers.set(++last, { at: now + Math.max(1, +ms || 0), does, args, every }), last);
+  window.setTimeout = (does, ms, ...args) => later(does, ms, args, 0);
+  window.setInterval = (does, ms, ...args) => later(does, ms, args, Math.max(1, +ms || 0));
+  window.clearTimeout = window.clearInterval = (id) => void timers.delete(id);
+  window.requestAnimationFrame = (does) => (frames.set(++last, does), last);
+  window.cancelAnimationFrame = (id) => void frames.delete(id);
+  performance.now = clock;
+  Real.now = () => Math.floor(start + clock());
+  window.Date = Real.prototype.constructor = new Proxy(Real, { apply: () => new Real(Real.now()).toString(),
+    construct: (of, args, as) => Reflect.construct(of, args.length ? args : [Real.now()], as) });
+  let seed = 1;
+  Math.random = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const call = (does, ...args) => { try { typeof does === "function" ? does(...args) : (0, eval)(does); } catch (error) { reportError(error); } };
+  // What waits for a timer has its turn before the next one.
+  const turn = () => new Promise((done) => { port1.onmessage = done; port2.postMessage(0); });
+  // Moves the clock on, draws once, and says whether anything still waits for it.
+  window.__step = async (ms) => {
+    const end = now + ms;
+    asked = 0;
+    for (let i = 0; i < 1000; i++) {
+      const [id, one] = [...timers].reduce((first, one) => (one[1].at <= end && !(first[1]?.at <= one[1].at) ? one : first), []);
+      if (!one) break;
+      now = Math.max(now, one.at);
+      if (one.every) one.at += one.every; else timers.delete(id);
+      call(one.does, ...one.args);
+      await turn();
+    }
+    now = Math.max(now, end);
+    const all = [...frames.values()];
+    frames.clear();
+    for (const one of all) call(one, now);
+    let goes = false;
+    for (let i = 0; i < window.length; i++) try { goes = (await window[i].__step?.(ms)) || goes; } catch {}
+    await new Promise((done) => frame(done));
+    return goes || timers.size + frames.size > 0;
+  };
+})();`;
+// Runs beside the page: ends what moves, or puts it at its beginning where it has no end,
+// films too, takes the caret away, and waits for the pictures on the screen.
+const HOLD = `async () => {
+  const all = (of) => [of, ...[...of.querySelectorAll("iframe")].flatMap((e) => (e.contentDocument ? all(e.contentDocument) : []))], pages = all(document);
+  const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  const within = (ms, what) => Promise.race([what, new Promise((done) => setTimeout(done, ms))]);
+  for (const page of pages) if (!page.adoptedStyleSheets.some((one) => one.cssRules[0]?.cssText.includes("caret-color: transparent"))) {
+    const sheet = new page.defaultView.CSSStyleSheet(); sheet.replaceSync("* { caret-color: transparent !important }"); page.adoptedStyleSheets = [...page.adoptedStyleSheets, sheet]; }
+  // The end of one may be the beginning of another.
+  for (let i = 0; i < 10; i++) { let some = false;
+    for (const page of pages) for (const one of page.getAnimations()) try {
+      if (one.timeline !== page.timeline) continue;
+      if (one.effect?.getComputedTiming().endTime !== Infinity) { if (one.playState === "running") { one.finish(); some = true; } }
+      else if (one.playState !== "paused" || one.currentTime !== 0) { one.pause(); one.currentTime = 0; some = true; }
+    } catch {}
+    await frame();
+    if (!some) break; }
+  for (const page of pages) {
+    for (const one of page.querySelectorAll("svg")) if (!one.ownerSVGElement) { one.pauseAnimations(); one.setCurrentTime(0); }
+    for (const one of page.querySelectorAll("video")) { one.pause(); if (one.currentTime) await within(2000, new Promise((done) => { one.addEventListener("seeked", done, { once: true }); one.currentTime = 0; })); }
+    const seen = [...page.images].filter((one) => { const at = one.getBoundingClientRect(); return at.bottom > 0 && at.top < innerHeight; });
+    await within(2000, Promise.all(seen.map((one) => one.decode().catch(() => {}))));
+  }
+  // Chrome keeps what it drew of a part that moved, a fraction of a point away from where it
+  // came to rest. What was hidden is drawn anew.
+  const sheets = pages.map((page) => { const [still, hides] = ["transition: none", "visibility: hidden"].map((what) => { const one = new page.defaultView.CSSStyleSheet();
+    one.replaceSync("*, *::before, *::after { " + what + " !important }"); return one; });
+    page.adoptedStyleSheets = [...page.adoptedStyleSheets, still, hides]; return [page, still, hides]; });
+  await frame();
+  for (const [page, , hides] of sheets) page.adoptedStyleSheets = page.adoptedStyleSheets.filter((one) => one !== hides);
+  await frame();
+  for (const [page, still] of sheets) page.adoptedStyleSheets = page.adoptedStyleSheets.filter((one) => one !== still);
+  await frame();
+}`;
+// How much of a picture differs from an earlier one, and a picture that shows where: the
+// new one pale, with a frame around all that differs, which is red.
+const COMPARE = `async (before, after) => { ${PIXELS}
+  const a = await pixels(before), b = await pixels(after), W = Math.max(a.width, b.width), H = Math.max(a.height, b.height);
+  const canvas = new OffscreenCanvas(W, H), pen = canvas.getContext("2d");
+  pen.fillStyle = "#fff"; pen.fillRect(0, 0, W, H);
+  const out = pen.getImageData(0, 0, W, H), d = out.data;
+  let count = 0, left = W, top = H, right = -1, bottom = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = 4 * (y * a.width + x), j = 4 * (y * b.width + x), k = 4 * (y * W + x), isB = x < b.width && y < b.height;
+    if (isB) for (let c = 0; c < 3; c++) d[k + c] = 191 + b.data[j + c] / 4;
+    if (isB && x < a.width && y < a.height && [0, 1, 2].every((c) => Math.abs(a.data[i + c] - b.data[j + c]) <= ${NEAR})) continue;
+    count++; d[k] = 220; d[k + 1] = d[k + 2] = 0;
+    left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+  }
+  if (count < ${POINTS}) return null;
+  pen.putImageData(out, 0, 0);
+  pen.strokeStyle = "#dc0000"; pen.lineWidth = 2; pen.strokeRect(left - 6, top - 6, right - left + 13, bottom - top + 13);
+  const bytes = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer()), parts = [];
+  for (let i = 0; i < bytes.length; i += 32768) parts.push(String.fromCharCode(...bytes.subarray(i, i + 32768)));
+  return { share: count / (W * H), picture: btoa(parts.join("")) };
+}`;
+
 const file = (name, end) => `${name.replace(/[^\w.-]+/g, "_").replace(/^_|_$/g, "") || "start"}-${end}.png`;
+/** What the names of the pictures of one size have: its width, and its height where another
+ * has that width too. */
+const called = ([W, H], sizes) => (sizes.filter((one) => one[0] === W).length > 1 ? `${W}x${H}` : `${W}`);
 
 /** Tries every page in WebKit, and says each problem by the number of its page. */
 async function inWebkit(base, pages, { sizes, shots, before }, say) {
@@ -370,16 +518,21 @@ async function inWebkit(base, pages, { sizes, shots, before }, say) {
     swift.on("error", (error) => fail(new Error(`WebKit is not tried: ${error.message}`)));
     swift.on("close", done);
   });
-  // The program may take half a minute to be compiled, and each page has its limit.
-  const timer = setTimeout(() => swift.kill(), 60_000 + pages.length * sizes.length * 6_000);
+  // A minute to compile the program, and then the longest that it can take: every page at
+  // every size to its limit, with 5 s for its picture.
+  const most = 60 + Math.ceil(pages.length / TOGETHER) * sizes.length * (LOADS + 5);
+  let isLate = false;
+  const timer = setTimeout(() => ((isLate = true), swift.kill()), most * 1000);
   swift.stdin.on("error", () => {});
   swift.stdin.end(
     JSON.stringify({
       pages: pages.map((name) => new URL(name, base).href),
       sizes,
       wide: WIDE,
+      limit: LOADS,
+      together: TOGETHER,
       before,
-      shots: shots ? pages.map((name) => sizes.map(([W]) => path.resolve(shots, file(name, `${W}-webkit`)))) : [],
+      shots: shots ? pages.map((name) => sizes.map((one) => path.resolve(shots, file(name, `${called(one, sizes)}-webkit`)))) : [],
     }),
   );
   let text = "";
@@ -390,8 +543,263 @@ async function inWebkit(base, pages, { sizes, shots, before }, say) {
     clearTimeout(timer);
   }
   const lines = text.split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  if (isLate) throw new Error(`WebKit did not try every page in ${most} s`);
   if (lines.pop()?.tried !== pages.length * sizes.length) throw new Error("WebKit did not try every page");
-  for (const [page, size, check, what, at] of lines) say(pages[page], check, `${sizes[size].join("x")} in WebKit`, what.split("\n")[0].slice(0, 160), at);
+  for (const [page, size, check, what, at] of lines) say(pages[page], check, `${sizes[size].join("x")} in WebKit`, what.split("\n")[0], at, "webkit");
+}
+
+/** Finds Firefox. */
+function firefox() {
+  const places = {
+    darwin: ["/Applications/Firefox.app/Contents/MacOS/firefox"],
+    win32: ["ProgramFiles", "ProgramFiles(x86)"].filter((one) => process.env[one]).map((one) => path.join(process.env[one], "Mozilla Firefox/firefox.exe")),
+  }[process.platform] ?? ["/usr/bin/firefox", "/usr/bin/firefox-esr"];
+  const found = (process.env.FIREFOX ? [process.env.FIREFOX] : places).find((one) => statSync(one, { throwIfNoEntry: false })?.isFile());
+  if (found) return found;
+  const how = { darwin: "`brew install --cask firefox` installs it", win32: "`winget install Mozilla.Firefox` installs it" }[process.platform] ?? "install the package firefox or firefox-esr";
+  throw new Wrong(process.env.FIREFOX ? `FIREFOX names ${process.env.FIREFOX}, which is not there` : `no Firefox is found: ${how}, and FIREFOX names one that is elsewhere`);
+}
+
+/** The settings of a Firefox that reaches only this machine: all else goes to a proxy,
+ * which refuses it. */
+const settings = (proxy, webgl) => ({
+  "network.proxy.type": 1,
+  ...Object.fromEntries(["http", "ssl", "socks"].flatMap((one) => [[`network.proxy.${one}`, "127.0.0.1"], [`network.proxy.${one}_port`, proxy]])),
+  // Any other address of this machine is another host too.
+  "network.proxy.allow_hijacking_localhost": true,
+  "network.proxy.no_proxies_on": "127.0.0.1, localhost",
+  // Neither a page nor Firefox itself goes on without the proxy.
+  "network.proxy.failover_direct": false,
+  "network.proxy.allow_bypass": false,
+  "network.proxy.socks_remote_dns": true,
+  // What would look up a name or send without a connection.
+  "network.dns.disablePrefetch": true,
+  "network.predictor.enabled": false,
+  "network.prefetch-next": false,
+  "network.http.speculative-parallel-limit": 0,
+  "network.http.http3.enable": false,
+  "network.webtransport.enabled": false,
+  "network.trr.mode": 5,
+  "media.peerconnection.ice.proxy_only": true,
+  "network.captive-portal-service.enabled": false,
+  "network.connectivity-service.enabled": false,
+  // What Firefox asks for of itself.
+  "app.update.auto": false,
+  "app.update.disabledForTesting": true,
+  "app.normandy.enabled": false,
+  "browser.region.update.enabled": false,
+  "browser.safebrowsing.downloads.remote.enabled": false,
+  "browser.safebrowsing.malware.enabled": false,
+  "browser.safebrowsing.phishing.enabled": false,
+  "browser.search.update": false,
+  "browser.startup.homepage_override.mstone": "ignore",
+  "datareporting.healthreport.uploadEnabled": false,
+  "datareporting.policy.dataSubmissionEnabled": false,
+  "dom.push.connection.enabled": false,
+  "extensions.getAddons.cache.enabled": false,
+  "extensions.systemAddon.update.enabled": false,
+  "extensions.update.enabled": false,
+  "media.gmp-manager.updateEnabled": false,
+  "services.settings.server": "data:,",
+  "toolkit.telemetry.enabled": false,
+  "toolkit.telemetry.server": "",
+  "toolkit.telemetry.unified": false,
+  // An icon that a page names is for files.py to find.
+  "browser.chrome.site_icons": false,
+  // What a page shows never depends on the settings of this machine. Firefox still words some
+  // messages in the language in which it was installed.
+  "intl.accept_languages": "en-US, en",
+  "intl.locale.requested": "en-US",
+  "layout.css.prefers-color-scheme.content-override": 1,
+  "ui.prefersReducedMotion": 0,
+  "ui.useOverlayScrollbars": 1,
+  "webgl.disabled": !webgl,
+});
+
+/** Starts a Firefox that nobody sees, with a new profile, and speaks to it by WebDriver BiDi. */
+async function startFirefox(webgl) {
+  const program = firefox();
+  const refuses = net.createServer((one) => one.on("error", () => {}).destroy());
+  await new Promise((done) => refuses.listen(0, "127.0.0.1", done));
+  const profile = mkdtempSync(path.join(tmpdir(), "pages-"));
+  // It is its home as well, so that Firefox never sees the files of whoever runs this. A
+  // Mac keeps folders that it makes there itself from being removed.
+  for (const one of ["Library/Application Support", "Library/Caches", "Library/Preferences", "Downloads", "Desktop"]) mkdirSync(path.join(profile, one), { recursive: true });
+  writeFileSync(
+    path.join(profile, "user.js"),
+    Object.entries(settings(refuses.address().port, webgl)).map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`).join(""),
+  );
+  const child = spawn(program, ["--headless", "--no-remote", ...(process.platform === "win32" ? ["--wait-for-browser"] : []), "--remote-debugging-port=0", "--profile", profile, "about:blank"], {
+    stdio: ["ignore", "ignore", "pipe"],
+    env: { ...process.env, HOME: profile, CFFIXED_USER_HOME: profile, MOZ_CRASHREPORTER_DISABLE: "1" },
+  });
+  const gone = new Promise((done) => (child.once("exit", done), child.once("error", done)));
+  const remove = () => {
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    } catch {}
+  };
+  const end = () => (child.kill("SIGKILL"), remove());
+  process.on("exit", end);
+  const limit = webgl ? 60_000 : 20_000;
+  const within = (promise, what, ms = limit) => {
+    let timer;
+    const late = new Promise((_, fail) => (timer = setTimeout(() => fail(new Error(`${what}: no answer from Firefox in ${ms / 1000} s`)), ms)));
+    return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+  };
+  let socket;
+  const close = async () => {
+    socket?.close();
+    child.kill();
+    const slow = setTimeout(() => child.kill("SIGKILL"), 3000);
+    await gone;
+    clearTimeout(slow);
+    child.stderr.destroy();
+    refuses.close();
+    process.off("exit", end);
+    remove();
+  };
+  try {
+    // The first start of a new version takes longer.
+    const address = await within(
+      new Promise((done, fail) => {
+        let said = "";
+        child.stderr.on("data", (part) => {
+          said = (said + part).slice(-100000);
+          const found = /BiDi listening on (ws:\/\/\S+)/.exec(said);
+          if (found) done(found[1]);
+        });
+        child.once("error", fail);
+        gone.then(() => fail(new Error(`Firefox did not start: ${said.slice(-600)}`)));
+      }),
+      "its start",
+      60_000,
+    );
+    socket = new WebSocket(`${address}/session`);
+    await within(new Promise((done, fail) => ((socket.onopen = done), (socket.onerror = () => fail(new Error("Firefox takes no connection"))))), "its start");
+    const waiting = new Map(),
+      heard = new Map(),
+      parents = new Map();
+    let last = 0;
+    socket.onmessage = ({ data }) => {
+      const said = JSON.parse(data);
+      if (said.type === "event") {
+        const of = said.params;
+        if (said.method === "browsingContext.contextCreated") return of.parent && parents.set(of.context, of.parent);
+        // What a frame does is of the page that it is in.
+        let at = of.context ?? of.source?.context;
+        while (parents.has(at)) at = parents.get(at);
+        return heard.get(at)?.(said.method, of);
+      }
+      const { done, fail, method } = waiting.get(said.id) ?? {};
+      waiting.delete(said.id);
+      if (said.type === "error") fail?.(new Error(`${method}: ${said.message}`));
+      else done?.(said.result);
+    };
+    socket.onclose = () => {
+      for (const { fail, method } of waiting.values()) fail(new Error(`${method}: Firefox ended`));
+      waiting.clear();
+    };
+    const send = (method, params = {}) =>
+      within(
+        new Promise((done, fail) => {
+          waiting.set(++last, { done, fail, method });
+          socket.send(JSON.stringify({ id: last, method, params }));
+        }),
+        method,
+      );
+    await send("session.new", { capabilities: {} });
+    await send("session.subscribe", {
+      events: ["browsingContext.contextCreated", "log.entryAdded", "network.beforeRequestSent", "network.responseCompleted", "network.fetchError", "script.message"],
+    });
+    await send("network.setCacheBehavior", { cacheBehavior: "bypass" });
+    return { send, heard, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}
+
+/** Tries every page in Firefox, for the same as WebKit. */
+async function inFirefox(base, pages, { sizes, shots, before, webgl }, say) {
+  const { send, heard, close } = await startFirefox(webgl);
+  const isOther = (url) => !/^(data|blob|about):/.test(url) && URL.canParse(url) && new URL(url).host !== new URL(base).host;
+  // Firefox can't open two windows at the same time.
+  let turn = Promise.resolve();
+  const opened = (userContext) => (turn = turn.catch(() => {}).then(() => send("browsingContext.create", { type: "window", userContext })));
+  const one = async (name) => {
+    const { userContext } = await send("browser.createUserContext");
+    // A policy says what it blocks to the page alone.
+    await send("script.addPreloadScript", {
+      functionDeclaration: `(say) => addEventListener("securitypolicyviolation", (e) => say(JSON.stringify([e.violatedDirective + " blocks " + e.blockedURI, e.blockedURI])))`,
+      arguments: [{ type: "channel", value: { channel: "policy" } }],
+      userContexts: [userContext],
+    });
+    if (before) await send("script.addPreloadScript", { functionDeclaration: `() => { if (/^https?:/.test(location.href)) { ${before}\n} }`, userContexts: [userContext] });
+    // In a window of its own, since a page behind another draws nothing.
+    const { context } = await opened(userContext);
+    let found = [];
+    const pending = new Set();
+    heard.set(context, (method, of) => {
+      const id = of.request?.request,
+        url = of.request?.url;
+      if (method === "log.entryAdded") {
+        // What a policy blocks is told below, with its address.
+        if (of.level !== "error" || /^Content-Security-Policy/.test(of.text)) return;
+        const at = of.type === "javascript" && /^Cross-Origin Request Blocked.*? (https:\/\/[^\s)]+)/.exec(of.text)?.[1];
+        found.push(["errors", String(of.text), at || undefined]);
+      } else if (method === "script.message") {
+        if (of.channel === "policy") found.push(["errors", ...JSON.parse(of.data.value)]);
+      } else if (method === "network.beforeRequestSent") {
+        pending.add(id);
+        // Firefox names a socket by the https that opens it.
+        const at = of.request.headers.some((one) => one.name.toLowerCase() === "sec-websocket-key") ? url.replace(/^http/, "ws") : url;
+        if (isOther(at)) found.push(["hosts", at, at]);
+      } else {
+        pending.delete(id);
+        if (isOther(url)) return;
+        if (method === "network.responseCompleted" && of.response.status >= 400) found.push(["errors", `${url} is missing: ${of.response.status}`, url]);
+        // What a page gives up by itself, or by going, is no fault.
+        if (method === "network.fetchError" && of.errorText !== "NS_BINDING_ABORTED") found.push(["errors", `${url} is not loaded: ${of.errorText}`, url]);
+      }
+    });
+    const ask = async (expression, sandbox) => {
+      const { type, result, exceptionDetails } = await send("script.evaluate", { expression, awaitPromise: true, target: { context, sandbox } });
+      if (type === "exception") throw new Error(exceptionDetails.text);
+      return result.value;
+    };
+    for (const size of sizes) {
+      const at = `${size.join("x")} in Firefox`;
+      await send("browsingContext.setViewport", { context, viewport: { width: size[0], height: size[1] }, devicePixelRatio: 1 });
+      pending.clear();
+      found = [];
+      await send("browsingContext.navigate", { context, url: new URL(name, base).href, wait: "complete" });
+      for (let still = 0, tries = 0; still < 4 && tries < 60; tries++) {
+        await wait(50);
+        still = pending.size ? 0 : still + 1;
+      }
+      await ask(`document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => done(""))))`, "check");
+      await wait(300);
+      const wide = await ask(WIDE);
+      if (wide) found.push(["width", wide]);
+      const { data } = await send("browsingContext.captureScreenshot", { context });
+      if (shots) writeFileSync(path.join(shots, file(name, `${called(size, sizes)}-firefox`)), Buffer.from(data, "base64"));
+      if (await ask(`(async () => { ${PIXELS} const all = new Uint32Array((await pixels("${data}")).data.buffer); return all.every((one) => one === all[0]); })()`, "check")) found.push(["blank", "nothing to see"]);
+      for (const [check, what, about] of found) say(name, check, at, what.split("\n")[0], about, "firefox");
+    }
+    heard.delete(context);
+    await send("browser.removeUserContext", { userContext });
+  };
+  const left = [...pages];
+  try {
+    await Promise.all(
+      Array.from({ length: TOGETHER }, async () => {
+        for (let name; (name = left.shift()); ) await one(name).catch((error) => say(name, null, "Firefox", error.message));
+      }),
+    );
+  } finally {
+    await close();
+  }
 }
 
 /** Says what went wrong since the last time, and what was asked of another host, each
@@ -399,9 +807,10 @@ async function inWebkit(base, pages, { sizes, shots, before }, say) {
 function heard(page, base, how, say) {
   for (const problem of new Set(page.problems.splice(0))) say("errors", how, problem.split("\n")[0], page.about.get(problem));
   const others = page.asked.splice(0).filter((one) => !/^(data|blob|about):/.test(one) && new URL(one).host !== new URL(base).host);
-  for (const one of new Set(others)) say("hosts", how, one.slice(0, 120), one);
+  for (const one of new Set(others)) say("hosts", how, one, one);
 }
 
+const late = (ready) => new Error(`${ready}, which the rules have as ready, does not show within 10 s`);
 /** Opens an address, and waits until what the rules name under `ready` can be seen. */
 async function visit(page, url, ready, ms) {
   await page.go(url, ms);
@@ -409,10 +818,10 @@ async function visit(page, url, ready, ms) {
   const there = `new Promise((done) => { const end = performance.now() + 10000, look = () => {
     if (document.querySelector(${JSON.stringify(ready)})?.checkVisibility({ visibilityProperty: true })) done(true);
     else if (performance.now() > end) done(false); else setTimeout(look, 50); }; look(); })`;
-  if (!(await page.run(there))) throw new Error(`${ready}, which the rules have as ready, does not show within 10 s`);
+  if (!(await page.run(there))) throw late(ready);
 }
 
-async function atSizes(chrome, base, name, { sizes, shots, before, webgl, ready, weight = {} }, say) {
+async function atSizes(chrome, base, name, { sizes, before, webgl, ready, weight = {} }, say) {
   const page = await open({ chrome });
   if (before) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: before });
   await page.send("Page.addScriptToEvaluateOnNewDocument", { source: SHIFT });
@@ -434,11 +843,123 @@ async function atSizes(chrome, base, name, { sizes, shots, before, webgl, ready,
       if (!/ is blank$/.test(error.message)) throw error;
       say("blank", at, "nothing to see");
     });
-    // One of the whole page would show what appears on the way down as it is before.
-    if (shots) await page.screens((number) => page.shot(path.join(shots, file(name, `${W}-${number}`)), { blank: true }));
     heard(page, base, at, say);
   }
   await page.close();
+}
+
+const WAYS = [
+  ["forced colours", { "forced-colors": "active" }],
+  ["dark scheme", { "prefers-color-scheme": "dark" }],
+  ["light scheme", { "prefers-color-scheme": "light" }],
+];
+
+/** Takes the pictures of a page, which it holds still, and gives each to `keep`. It does so
+ * in a page of its own, since what is held still is not what the checks are about. */
+async function pictures(chrome, base, name, { sizes, before, ready, from }, keep) {
+  const page = await open({ chrome });
+  await page.send("Emulation.setTimezoneOverride", { timezoneId: "UTC" });
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: CLOCK(from) });
+  if (before) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: before });
+  const url = new URL(name, base).href;
+  let isEndless;
+  const step = async () => {
+    const goes = await page.run("__step(100)");
+    // What it asked for is there before the clock goes on. A stream never is.
+    if (!isEndless) isEndless = !(await page.quiet());
+    return goes;
+  };
+  /** Lets two seconds pass, or less where nothing waits for them. */
+  const rest = async () => {
+    for (let i = 0, idle = 0; i < 20 && idle < 2; i++) idle = (await step()) ? 0 : idle + 1;
+    await page.beside(HOLD);
+  };
+  const visited = async () => {
+    isEndless = false;
+    await page.go(url);
+    const shows = `!!document.querySelector(${JSON.stringify(ready || "*")})?.checkVisibility({ visibilityProperty: true })`;
+    for (let i = 0; ready && !(await page.run(shows)); i++) {
+      if (i === 100) throw late(ready);
+      await step();
+      await wait(50);
+    }
+    await rest();
+  };
+  for (const size of sizes) {
+    const [W, H] = size;
+    await page.size(W, H, 1, W < 800);
+    await visited();
+    // One of the whole page would show what appears on the way down as it is before.
+    for (let i = 0, more = true; more && i < 100; i++) {
+      await page.beside(`async (top) => { scrollTo({ top, behavior: "instant" }); await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); }`, i * H);
+      await page.quiet(2);
+      await rest();
+      await keep(page, file(name, `${called(size, sizes)}-${i + 1}`), `${W}x${H}`, i + 1);
+      more = await page.beside(`() => scrollY + innerHeight < document.documentElement.scrollHeight - 1`);
+    }
+  }
+  await page.size(1024, 768);
+  for (const [how, settings] of WAYS) {
+    await page.media(settings);
+    await visited();
+    await keep(page, file(name, how.replace(/ /g, "-")), how);
+  }
+  await page.media();
+  await page.scripts(false);
+  await page.go(url);
+  await page.beside(HOLD);
+  await keep(page, file(name, "no-scripts"), "no scripts");
+  await page.close();
+}
+
+/** Keeps the pictures of a run, with a list of them, and holds them to those of another. */
+function album(shots, against) {
+  const list = path.join(shots, LIST);
+  let was;
+  if (against) {
+    if (path.resolve(against) === path.resolve(shots)) throw new Wrong("--against and --shots are two folders");
+    if (!existsSync(path.join(against, LIST))) throw new Wrong(`${against} has no ${LIST}: take its pictures with --shots of this program`);
+    was = JSON.parse(readFileSync(path.join(against, LIST), "utf8"));
+  }
+  mkdirSync(shots, { recursive: true });
+  rmSync(list, { force: true });
+  const kept = {},
+    differs = new Map();
+  const note = (page, how, what) => differs.set(`${page} at ${how}`, [...(differs.get(`${page} at ${how}`) ?? []), what]);
+  const screen = (number) => (number ? `screen ${number}` : "it");
+  const keep = async (tab, name, page, how, number) => {
+    if (kept[name]) throw new Error(`its picture ${name} has the name of one of ${kept[name][0]}`);
+    kept[name] = [page, how, number];
+    const now = await tab.shot(path.join(shots, name), { blank: true });
+    const where = name.replace(/\.png$/, "-differs.png");
+    rmSync(path.join(shots, where), { force: true });
+    if (!was?.pictures[name]) return;
+    const before = readFileSync(path.join(against, name));
+    const found = before.equals(now) ? null : await tab.beside(COMPARE, before.toString("base64"), now.toString("base64"));
+    if (!found) return;
+    writeFileSync(path.join(shots, where), Buffer.from(found.picture, "base64"));
+    const share = 100 * found.share;
+    note(page, how, `${screen(number)} differs by ${share < 0.01 ? "less than 0.01" : share.toFixed(2)} %, see ${where}`);
+  };
+  /** Writes the list, and returns what differs, but nothing of the pages that `skips` names. */
+  const end = (browser, skips) => {
+    const system = `${browser} on ${process.platform} ${process.arch}`;
+    writeFileSync(list, JSON.stringify({ system, pictures: kept }, null, 1) + "\n");
+    if (!was) return [];
+    if (was.system !== system) console.log(`the pictures in ${against} are of ${was.system}, and these of ${system}, which may draw otherwise`);
+    const pagesOf = (all) => new Set(Object.values(all).map(([page]) => page));
+    const [old, now] = [pagesOf(was.pictures), pagesOf(kept)],
+      whole = new Set();
+    for (const [all, others, pages, what] of [[kept, was.pictures, old, "new"], [was.pictures, kept, now, "gone"]]) {
+      for (const [name, [page, how, number]] of Object.entries(all)) {
+        if (others[name] || skips(page)) continue;
+        if (!pages.has(page)) whole.add(`${page}: against: the page is ${what}`);
+        else note(page, how, `${screen(number)} is ${what}`);
+      }
+    }
+    return [...whole, ...[...differs].map(([at, all]) => `${at}: against: ${all.join("; ")}`)];
+  };
+  return { keep, end };
 }
 
 /** Holds the text of every screen to its ground. */
@@ -515,13 +1036,12 @@ async function fonts(page, say) {
   }
 }
 
-async function asOthers(chrome, base, name, { shots, before, ready, contrast: asked }, say) {
+async function asOthers(chrome, base, name, { before, ready, contrast: asked }, say) {
   const page = await open({ chrome, W: 1024, H: 768 });
   if (before) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: before });
   const url = new URL(name, base).href;
   const seen = async (check, how) => {
-    const shot = shots && path.join(shots, file(name, how.replace(/ /g, "-")));
-    await page.shot(shot || undefined).catch((error) => {
+    await page.shot().catch((error) => {
       if (!/ is blank$/.test(error.message)) throw error;
       say(check, how, "nothing to see");
     });
@@ -573,11 +1093,7 @@ async function asOthers(chrome, base, name, { shots, before, ready, contrast: as
     }
   }
   listen("reduced motion");
-  for (const [how, settings] of [
-    ["forced colours", { "forced-colors": "active" }],
-    ["dark scheme", { "prefers-color-scheme": "dark" }],
-    ["light scheme", { "prefers-color-scheme": "light" }],
-  ]) {
+  for (const [how, settings] of WAYS) {
     await page.media(settings);
     await visit(page, url, ready);
     await seen("colours", how);
@@ -611,12 +1127,12 @@ async function asOthers(chrome, base, name, { shots, before, ready, contrast: as
 async function main(words) {
   const options = {};
   while (words[0]?.startsWith("--")) {
-    if (["--webkit", "--complete"].includes(words[0])) {
+    if (["--webkit", "--firefox", "--complete"].includes(words[0])) {
       options[words.shift().slice(2)] = true;
       continue;
     }
     const [name, value] = words.splice(0, 2);
-    if (!["--rules", "--shots", "--before"].includes(name) || !value) throw new Wrong(`no option ${name}, or it needs a value`);
+    if (!["--rules", "--shots", "--against", "--before"].includes(name) || !value) throw new Wrong(`no option ${name}, or it needs a value`);
     options[name.slice(2)] = value;
   }
   const [site, ...named] = words;
@@ -628,8 +1144,8 @@ async function main(words) {
   const variable = /^env:(.+)$/.exec(options.before ?? "")?.[1];
   const before = variable ? process.env[variable] : options.before && readFileSync(options.before, "utf8");
   if (options.before && !before) throw new Wrong(`--before ${options.before} has no text`);
-  const how = { ...rules, shots: options.shots, before };
-  if (options.shots) mkdirSync(options.shots, { recursive: true });
+  if (options.against && !options.shots) throw new Wrong("--against needs --shots, for the pictures of this run");
+  if (options.firefox) firefox();
 
   const address = /^https?:\/\//.test(site) ? new URL(site) : null;
   if (address && !["127.0.0.1", "localhost"].includes(address.hostname)) throw new Wrong("the server is on this machine only");
@@ -644,8 +1160,11 @@ async function main(words) {
     }
   }
 
+  const book = options.shots && album(options.shots, options.against);
+  // A session at a server ends by the real date.
+  const how = { ...rules, shots: options.shots, before, from: address ? null : DATE };
   const web = address ? { url: address.href, close() {} } : await serve(site);
-  const chrome = await launch(rules.webgl ? { flags: soft } : {});
+  const chrome = await launch(rules.webgl ? { flags: soft, limit: 60000 } : {});
   const found = new Set(),
     used = new Set(),
     unfinished = new Set();
@@ -654,12 +1173,16 @@ async function main(words) {
     unfinished.add(name);
   };
   // `at` is the address that a problem is about. One without is nobody else's.
-  const tell = (name, check, how, what, at) => {
+  const tell = (name, check, how, what, at, browser = "chrome") => {
+    if (!check) return broke(name, new Error(`${how}: ${what}`));
     const there = URL.canParse(at) ? new URL(at) : null;
-    const fits = (rule) => !rule.host || (there?.protocol === "https:" && there.host === rule.host);
+    // The site has another port each time.
+    const text = what.replaceAll(new URL(web.url).origin + "/", "/");
+    const fits = (rule) =>
+      (!rule.host || (there?.protocol === "https:" && there.host === rule.host)) && (!rule.message || text.includes(rule.message)) && (!rule.browser || rule.browser === browser);
     const one = rules.allow.find((rule) => rule.check === check && under(name, rule.page) && fits(rule));
     if (one) used.add(one);
-    else found.add(`${name} at ${how}: ${check}: ${what}`);
+    else found.add(`${name} at ${how}: ${check}: ${text.length > 300 ? text.slice(0, 300) + "…" : text}`);
   };
   const jobs = pages.flatMap((name) => {
     const say = (...problem) => tell(name, ...problem);
@@ -668,6 +1191,7 @@ async function main(words) {
       () => asOthers(chrome, web.url, name, how, say),
     ].map((job) => () => job().catch((error) => broke(name, error)));
   });
+  if (book) jobs.push(...pages.map((name) => () => pictures(chrome, web.url, name, how, (tab, ...of) => book.keep(tab, of[0], name, ...of.slice(1))).catch((error) => broke(name, error))));
   // Of what another tool wrote, one page tells whether it works where it was put.
   const samples = named.length ? [] : rules.leave.map((one) => all.find((page) => under(page, one))).filter(Boolean);
   for (const name of new Set(samples)) {
@@ -675,27 +1199,33 @@ async function main(words) {
     const job = () => atSizes(chrome, web.url, name, { sizes: rules.sizes.slice(0, 1), before, webgl: rules.webgl }, say);
     jobs.push(() => job().catch((error) => broke(name, error)));
   }
+  let version;
   try {
-    const webkit = options.webkit ? inWebkit(web.url, pages, how, tell) : null;
-    // It is waited for below, whatever becomes of the rest.
-    webkit?.catch((error) => {
-      found.add(error.message);
-      for (const name of pages) unfinished.add(name);
-    });
+    version = (await chrome.send("Browser.getVersion")).product;
+    // They are waited for below, whatever becomes of the rest.
+    const others = [options.webkit && inWebkit, options.firefox && inFirefox].filter(Boolean).map((tries) =>
+      tries(web.url, pages, how, tell).catch((error) => {
+        found.add(error.message);
+        for (const name of pages) unfinished.add(name);
+      }),
+    );
     await Promise.all(
       Array.from({ length: Math.min(10, cpus().length) }, async () => {
         for (let job; (job = jobs.shift()); ) await job();
       }),
     );
-    await webkit?.catch(() => {});
+    await Promise.all(others);
   } finally {
     await chrome.close();
     web.close();
   }
+  for (const one of book?.end(version, (page) => unfinished.has(page) || (named.length > 0 && !named.includes(page))) ?? []) found.add(one);
   if (!named.length) {
-    // Of a page that wasn't tried to its end, nobody knows what it needs.
-    const known = (one) => ![...unfinished].some((name) => under(name, one.page));
-    for (const one of rules.allow) if (!used.has(one) && known(one)) found.add(`${one.page}: nothing needs its exception for ${one.check}`);
+    // Of a page that wasn't tried to its end, nobody knows what it needs, nor of a browser
+    // that wasn't tried.
+    const known = (one) => ![...unfinished].some((name) => under(name, one.page)) && (!one.browser || one.browser === "chrome" || options[one.browser]);
+    const only = (one) => [one.host && ` of ${one.host}`, one.message && ` with ${JSON.stringify(one.message)}`, one.browser && ` in ${one.browser}`].filter(Boolean).join("");
+    for (const one of rules.allow) if (!used.has(one) && known(one)) found.add(`${one.page}: nothing needs its exception for ${one.check}${only(one)}`);
   }
   for (const one of [...found].sort()) console.log(one);
   console.log(`${pages.length} pages tried, ${found.size} problems`);

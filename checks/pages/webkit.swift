@@ -3,11 +3,12 @@
 // gives it on the standard input
 //
 //   { "pages": [address, …], "sizes": [[width, height], …], "wide": script,
-//     "before": script, "shots": [[file, …], …] }
+//     "limit": seconds, "together": count, "before": script, "shots": [[file, …], …] }
 //
-// where `wide` returns what is wider than the screen, `before` runs in each page
-// before its own scripts, if it is given, and `shots` has a file for each page and
-// size, or is empty. It writes a line of JSON for each problem,
+// where `wide` returns what is wider than the screen, `limit` is how long a page may
+// take to load at one size, `together` how many pages are open at once, `before` runs in
+// each page before its own scripts, if it is given, and `shots` has a file for each page
+// and size, or is empty. It writes a line of JSON for each problem,
 // [page, size, check, what, the address that it is about or nothing], and {"tried": count} at its end. Nothing but the
 // server of the first page is reached.
 import WebKit
@@ -16,14 +17,11 @@ struct Asked: Decodable {
   let pages: [URL]
   let sizes: [[Double]]
   let wide: String
+  let limit: Double
+  let together: Int
   let before: String?
   let shots: [[String]]
 }
-
-/// How long one page may take.
-let limit = 20.0
-/// How many pages are open at once.
-let together = 4
 
 // Notes what fails. What is blocked or missing tells its element, and nobody else.
 let notes = """
@@ -101,7 +99,7 @@ final class Page: NSObject, WKNavigationDelegate {
   func webViewWebContentProcessDidTerminate(_: WKWebView) { end("the page crashed") }
 
   /// Loads a page at one size, and returns each problem with its check.
-  func `try`(_ page: URL, _ size: [Double], wide: String, shot: String?) async -> [(String, String, String)] {
+  func `try`(_ page: URL, _ size: [Double], limit: Double, wide: String, shot: String?) async -> [(String, String, String)] {
     window.setContentSize(NSSize(width: size[0], height: size[1]))
     let timer = Task {
       try await Task.sleep(for: .seconds(limit))
@@ -162,7 +160,7 @@ func main() async {
   var next = 0
   var tried = 0
   await withTaskGroup(of: Void.self) { group in
-    for _ in 0..<min(together, asked.pages.count) {
+    for _ in 0..<min(asked.together, asked.pages.count) {
       group.addTask { @MainActor in
         let page = Page(list, before: asked.before)
         while next < asked.pages.count {
@@ -170,7 +168,7 @@ func main() async {
           next += 1
           for (at, size) in asked.sizes.enumerated() {
             let shot = asked.shots.isEmpty ? nil : asked.shots[index][at]
-            for (check, what, about) in await page.try(asked.pages[index], size, wide: asked.wide, shot: shot) {
+            for (check, what, about) in await page.try(asked.pages[index], size, limit: asked.limit, wide: asked.wide, shot: shot) {
               write([index, at, check, what, about])
             }
             tried += 1

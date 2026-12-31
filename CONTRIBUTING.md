@@ -41,7 +41,9 @@ applies here.
    `python3 checks/pages/files.py` from the repository's root. The checks must
    report no problems. After a change to how a page looks
    or behaves, run `node checks/pages/browser.mjs --shots shots public` too,
-   and look at the pictures.
+   and look at the pictures. After a change to a Markdown file, the Zola
+   image or the workflow, run `python3 checks/source/documents.py` and
+   `python3 checks/source/pinned.py`.
 
 Never write a version or a minimum Rust into the page: the build reads
 them from crates.io.
