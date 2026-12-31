@@ -93,7 +93,7 @@
       </li>
       <li data-pin="2">
         <h3>The same address every run</h3>
-        <p>A session named for the application keeps the key, sealed on this machine. <code class="i">onion.generateKey()</code> makes a key that lives only for the run.</p>
+        <p>A session named for the application keeps the key on this machine. <code class="i">onion.generateKey()</code> makes a key that lives only for the run.</p>
       </li>
       <li data-pin="3">
         <h3>Never every interface</h3>
@@ -172,7 +172,7 @@
         <dt>Agents</dt>
         <dd>For anything that takes one; axios, got, node-fetch and ws are tested.</dd>
         <dt>fetch and a dispatcher</dt>
-        {% if line >= 2 %}<dd>The package's own dispatcher takes undici's options and calls, so code written for undici's <code class="i">Agent</code> keeps working, with no undici installed.</dd>{% else %}<dd>For <code class="i">fetch</code> and for code written for undici.</dd>{% endif %}
+        {% if line >= 2 %}<dd>The package's own dispatcher takes undici's options and calls, so most code written for undici's <code class="i">Agent</code> keeps working, with no undici installed.</dd>{% else %}<dd>For <code class="i">fetch</code> and for code written for undici.</dd>{% endif %}
         <dt>Frameworks</dt>
         <dd>Express, Fastify, Koa and Hono serve on an onion address through <code class="i">createServer</code>.</dd>
         <dt>TypeScript and both module systems</dt>
@@ -203,7 +203,7 @@
         <dt>The lock</dt>
         <dd>Start Node.js with its permission model, and only the package can reach the network. A session can refuse to start without it.</dd>
         <dt>Moving over</dt>
-        <dd><code class="i">watch()</code> warns of each connection Node.js still opens by itself.</dd>{% if line >= 2 %}
+        <dd><code class="i">watch()</code> helps you find connections that Node.js still opens by itself.</dd>{% if line >= 2 %}
         <dt>Step by step</dt>
         <dd>The guide's <a href="{{ docs }}/docs/hardening.md">Hardening an application</a> takes an application from the first import to the lock.</dd>{% endif %}
       </dl>

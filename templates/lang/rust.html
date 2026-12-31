@@ -3,6 +3,7 @@
 {% block description %}A networking library for Rust in which every connection is anonymous by default. Connections go through Tor, with the client built in: no proxy and no daemon.{% endblock description %}
 {% block og_title %}Underneath: anonymous networking for Rust{% endblock og_title %}
 {% block og_description %}A networking library for Rust in which every connection is anonymous by default.{% endblock og_description %}
+{% block og_image %}/rust/social-preview.png{% endblock og_image %}
 {% block og_image_alt %}Underneath: a networking library for Rust in which every connection is anonymous by default.{% endblock og_image_alt %}
 {% block jsonld %}
 <script type="application/ld+json">
@@ -109,7 +110,7 @@
       <span class="rune" aria-hidden="true">ᚢ</span>
       <div class="idx">01</div>
       <h3>Anonymous by default</h3>
-      <p>Its connections can't leave the anonymity network by accident. Every connection to the internet is anonymous; the only direct ones go to the machine itself or its local network, and each passes the gate first.</p>
+      <p>Its connections can't leave the anonymity network by accident. Every connection your program makes to the internet is anonymous. Direct ones go only to the machine itself or its local network, and each passes the gate first. Reaching the anonymity network itself takes direct connections too, and nothing of your program’s is in them.</p>
     </div>
     <div class="pillar">
       <span class="rune" aria-hidden="true">ᚾ</span>
@@ -121,13 +122,13 @@
       <span class="rune" aria-hidden="true">ᛏ</span>
       <div class="idx">03</div>
       <h3>The interface you know, held to it</h3>
-      <p>The names, arguments and return types of tokio and std, compared with tokio item by item, and run side by side with tokio and std in tests. No <code class="i">unsafe</code> code.</p>
+      <p>The names, arguments and return types of tokio and std, compared with tokio item by item, and run side by side with tokio and std in tests.</p>
     </div>
     <div class="pillar">
       <span class="rune" aria-hidden="true">ᛁ</span>
       <div class="idx">04</div>
       <h3>One binary to ship</h3>
-      <p>The network client is built into your program. Your users install it and nothing else: no proxy to set up, no daemon to keep running, no port to open. With the <code class="i">static-sqlite</code> feature, SQLite is compiled in too.</p>
+      <p>The network client is built into your program. Your users install it and nothing else: no proxy to set up, no daemon to keep running, no port to open. It uses the system’s SQLite, or has its own compiled in with the <code class="i">static-sqlite</code> feature.</p>
     </div>
   </div>
 </section>

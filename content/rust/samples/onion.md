@@ -14,7 +14,7 @@ async fn main() -> io::Result<()> {
     // The same key on every run, so the same address.
     let key = session.keep_onion_key("hello")?;
     let addr = key.onion_addr(7000);
-    session.add_onion_key(key);
+    session.add_onion_key(key)?;
 
     let listener = TcpListener::bind(&session.net(), &addr).await?;
     println!("listening on {addr}");

@@ -7,13 +7,14 @@ which every connection is anonymous by default. It is served at
 | Path | What it is |
 |------|------------|
 | `config.toml` | Zola's settings, the highlighting of the code samples included, and the languages the site lists, in order. |
-| `templates/base.html` | What every page shares: the head, the bar, the hero and the footer, and the build-time lookup of release information. A page may replace the social preview in its `og_image` block, as Node.js's does with `static/node/social-preview.png`. |
+| `templates/base.html` | What every page shares: the head, the bar, the hero and the footer, and the build-time lookup of release information. A page may replace the social preview in its `og_image` block, as each language's does with `static/<language>/social-preview.png`. |
 | `templates/lang/<language>.html` | A language's page, such as `lang/rust.html` at `/rust/`. |
 | `templates/index.html` | The root: what Underneath is, and a card that leads to each language's page. |
 | `templates/names.html` | The listed languages in a sentence, for the root's title and description. |
-| `templates/partials/` | Parts that several pages include: the install line, the bar's switch between languages, How it works, and the policy that keeps the browser from loading anything from another host. |
+| `templates/partials/` | Parts that several pages include: the install line, the version, the bar's switch between languages, How it works, the cards of bridge transports, and the policy that keeps the browser from loading anything from another host. |
 | `templates/sample.html` | Marks the highlighted lines in the code panel and numbers the runs in the Async sample. |
 | `templates/sitemap.xml` | The sitemap, without unlisted languages' pages. |
+| `templates/robots.txt` | The rules for search engines. |
 | `templates/404.html` | The page for an address that does not exist. |
 | `content/_index.md` | The root, built from `templates/index.html`. |
 | `content/<language>/` | A language's page, and in `samples/` its code samples, as Markdown. |
@@ -46,7 +47,7 @@ which every connection is anonymous by default. It is served at
   or none, shows the page as unreleased; below 1.0 the page says the
   interface may still change. A failed read fails the build, so a page
   never shows a state it could not check. Only the build reads the
-  registries; the page itself loads nothing from another host.
+  registries.
 - **Links lead to the documents of the release shown**, by its tag, since
   `main` can describe what is not released yet. In a page, start such a link
   with `{{ docs }}`. In `static/llms.txt`, write `main`: `build/links.py` puts
@@ -63,9 +64,9 @@ which every connection is anonymous by default. It is served at
   engines not to index it.
 - **Code samples are highlighted at build time**, from
   `content/<language>/samples/`. The lines a sample highlights are listed in its
-  fence (`hl_lines`), and in Rust's Async sample and every Node.js sample
-  each run of them is numbered to match the notes beside the panel. The
-  root's cards show samples without notes, so it passes `pins={false}`.
+  fence (`hl_lines`), and in Rust's Async sample and the Node.js samples
+  each run of them is numbered to match the notes beside the panel. Where
+  a sample stands without notes, the page passes `pins={false}`.
 - **Rust's API documentation is docs.rs's.** docs.rs builds and serves
   every release published to crates.io; the page only links there.
 - **Node.js's API reference is served here**, at `/node/api/`, and each
@@ -76,11 +77,12 @@ which every connection is anonymous by default. It is served at
   `build/reference.py` downloads each one, checks it against the digest
   GitHub gives, unpacks it, copies the highest release to `/node/api/`,
   and keeps the version folders out of search engines in `robots.txt`.
-  The repository holds no reference. The checks
-  read the reference only for what it loads: nothing may come from
+  The repository holds no reference. `files.py`
+  reads the reference only for what it loads: nothing may come from
   another host.
 - **Styles and scripts carry a hash of their content** in their address,
-  so a browser never pairs a new page with an old copy of them.
+  so a browser never pairs a new page with an old copy of them. Only
+  `tokens.css` has none.
 - **The scene is light to draw.** It draws only what is in view, at most
   60 times a second, and holds still where the browser draws slowly.
 
@@ -96,7 +98,7 @@ The page keeps these rules:
 ## Building and checking
 
 You need Zola, at the release that
-[`.github/zola/Dockerfile`](.github/zola/Dockerfile) names, and Python 3.9 or
+[`.github/zola/Dockerfile`](.github/zola/Dockerfile) names, and Python 3.12 or
 later. The build reads crates.io, npm and
 GitHub, so it needs the network.
 
@@ -202,10 +204,11 @@ To set up the address in a new repository:
 ## Trademarks
 
 The MIT licence covers this site's code and text, not the names and marks
-it shows. Tor is a trademark of The Tor Project; this site is not
-endorsed or sponsored by, or affiliated with, the Tor Project. The
-GitHub mark is a trademark of GitHub, Inc., drawn from its Octicons
-(MIT). Rust is a trademark of the Rust Foundation.
+it shows. Tor is a trademark of The Tor Project; all rights reserved.
+Underneath and this site are not endorsed or sponsored by, or affiliated
+with, the [Tor Project](https://www.torproject.org). The GitHub mark is a
+trademark of GitHub, Inc., drawn from its Octicons (MIT). Rust is a trademark
+of the Rust Foundation, and Node.js of the OpenJS Foundation.
 
 ## Licence
 

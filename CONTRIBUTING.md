@@ -43,7 +43,7 @@ must report no problems.
 |-------------------|-----|-------|
 | Text | `zola build`, `build/links.py`, `files.py` | Some seconds |
 | A code sample | The same, and compile it, as step 3 says | A minute or more |
-| `build/`, or before a pull request | The same, with `build/reference.py` | A minute |
+| `build/`, and before a pull request | Those for text, and `build/reference.py` before `files.py` | A minute |
 | How a page looks or behaves | Those for text, then `browser.mjs`, and look at the pictures | About 45 seconds |
 | A Markdown file, the Zola image or the workflow | `documents.py`, `pinned.py` | A second |
 
@@ -75,9 +75,9 @@ form, since a squash merge makes it the commit's first line.
 
 | Area | What it covers |
 |------|----------------|
-| `page` | The markup and text of the pages: `templates/` except `sample.html`, `content/_index.md`, each language's `_index.md`, and `static/js/page.js`. |
-| `samples` | The code samples in `content/<language>/samples/` and `templates/sample.html`. |
-| `style` | `static/css/`. |
+| `page` | The markup and text of the pages, `config.toml` and `static/llms.txt`: `templates/` except `sample.html`, `content/_index.md`, each language's `_index.md`, and `static/js/page.js`. |
+| `samples` | The code samples in `content/<language>/samples/`, `templates/sample.html` and `themes/`. |
+| `style` | `static/css/` and `static/js/tabs.js`. |
 | `scene` | The animation in `static/js/scene.js` and its styles. |
 | `icons` | The favicons, icons and web manifest in `static/`. |
 | `links` | `build/links.py`, and how the site links to the documents of a release. |
