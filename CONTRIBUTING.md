@@ -14,39 +14,55 @@ applies here.
 
 ## Making a change
 
-1. Edit a language's page in `templates/lang/<language>.html`, what
-   every page shares in `templates/base.html` and `templates/partials/`,
-   or a code sample in `content/<language>/samples/`. The sample template in `templates/sample.html` reads
-   Zola's highlights and numbers the runs that match the notes: in
-   Rust's Async sample and in every Node.js sample.
-   Edit the scene in `static/js/scene.js`, the page's interactions in
-   `static/js/page.js`, and their styles in `static/css/page.css`. Make
-   reusable changes in the shared files and keep `site.css`,
-   `tokens.css`, `grain.svg` and `tabs.js` in sync across the family's
-   sites.
+1. Make the change. The table in [README.md](README.md) says which file holds
+   what. Keep `site.css`, `tokens.css`, `grain.svg` and `tabs.js` the same in
+   all of the family's sites that have them. If you change the lines that a
+   sample highlights, change the numbered notes beside it too.
 2. Run `zola serve --interface 127.0.0.1` and look at the page at a wide
    and a narrow window, and with your system set to reduce motion.
    Check the bar before and after the large wordmark scrolls away.
    Try the code tabs with the keyboard and with JavaScript off.
-3. If you changed a code sample, build it against Underneath: put the
-   sample in a new binary crate that depends on Underneath
-   (`cargo add underneath`), and run `cargo check`. A Node.js sample is checked the same way: save
-   it as an `.mts` file in a new folder that has the `underneath` package
-   and the libraries it imports installed, and run `tsc --noEmit` with
-   `"module": "nodenext"`, `"strict": true` and `"noImplicitAny": false`,
-   since the samples are JavaScript.
-4. Run `zola build`, `python3 build/links.py`, which points `llms.txt` at
-   the releases shown, `python3 build/reference.py`, which downloads the
-   API reference from GitHub, and
-   `python3 checks/pages/files.py` from the repository's root. The checks must
-   report no problems. After a change to how a page looks
-   or behaves, run `node checks/pages/browser.mjs --shots shots public` too,
-   and look at the pictures. After a change to a Markdown file, the Zola
-   image or the workflow, run `python3 checks/source/documents.py` and
-   `python3 checks/source/pinned.py`.
+3. If you changed a code sample, compile it, outside this repository:
+   - **Rust:** put it in a new binary crate, add Underneath with
+     `cargo add underneath`, and run `cargo check`.
+   - **Node.js:** save it as an `.mts` file in a new folder, install the
+     `underneath` package and the libraries that it imports, and run
+     `tsc --noEmit` with `"module": "nodenext"`, `"strict": true` and
+     `"noImplicitAny": false`, since the samples are JavaScript.
+4. Run the checks that the next section names.
 
 Never write a version or a minimum Rust into the page: the build reads
 them from crates.io.
+
+## What to run
+
+[README.md](README.md#building-and-checking) gives the commands. All that you run
+must report no problems.
+
+| After a change to | Run | Takes |
+|-------------------|-----|-------|
+| Text | `zola build`, `build/links.py`, `files.py` | Some seconds |
+| A code sample | The same, and compile it, as step 3 says | A minute or more |
+| `build/`, or before a pull request | The same, with `build/reference.py` | A minute |
+| How a page looks or behaves | Those for text, then `browser.mjs`, and look at the pictures | About 45 seconds |
+| A Markdown file, the Zola image or the workflow | `documents.py`, `pinned.py` | A second |
+
+The checks find every page by themselves, so a new page needs no test of its own.
+If a page has a good reason to differ from what they ask, give it an entry with
+that reason in `checks/pages/rules.json`.
+
+If the page and the software disagree, find out which is wrong. The page describes
+the release that it shows, and never promises more. A fault in Underneath is
+fixed there.
+
+## Review
+
+No check runs on a pull request, only once it is merged, so say in it what you
+ran and what you looked at. It needs one approval, with every thread resolved,
+and is merged by squash or rebase.
+
+A contribution is taken under the licence of this repository, the
+[MIT licence](LICENSE-MIT).
 
 ## Commit messages
 

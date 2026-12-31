@@ -1,8 +1,8 @@
 # Underneath's website
 
 The website of Underneath, a networking library for Rust and Node.js in
-which every connection is anonymous by default, served at `https://underneath.dev/`
-and built with [Zola](https://www.getzola.org/).
+which every connection is anonymous by default. It is served at
+<https://underneath.dev/> and built with [Zola](https://www.getzola.org/).
 
 | Path | What it is |
 |------|------------|
@@ -27,12 +27,8 @@ and built with [Zola](https://www.getzola.org/).
 | `static/` | Also holds the icons, the web manifest and the image a shared link shows. Zola copies everything here as it is. |
 | `build/links.py` | Run after the build: points the links of `llms.txt` at the releases that the pages show. |
 | `build/reference.py` | Run after the build: downloads the API reference of each release of Underneath for Node.js and serves the newest at `/node/api/`. |
-| `checks/pages/files.py` | Reads the files of the built site: links, structure, metadata, the policy, and nothing loaded from another host. |
-| `checks/pages/browser.mjs` | Tries the built site in Chrome, with `chrome.mjs` beside it, in Safari's engine, with `webkit.swift`, and in Firefox. |
-| `checks/pages/rules.json` | What `files.py` and `browser.mjs` need to know of this site, such as the folder that another tool writes, which they read only for what it loads. |
-| `checks/pages/live.py` | Compares the published site with the build, and tries its certificate, redirects and 404. |
-| `checks/source/documents.py` | Checks the Markdown files: links, headings and code blocks. |
-| `checks/source/pinned.py` | Checks that the Zola image and the workflow's actions are pinned. |
+| `checks/pages/` | The checks of the built site, and `rules.json`, which says what they need to know of this site. |
+| `checks/source/` | The checks of the Markdown files and of what is pinned. |
 | `.github/workflows/pages.yml` | Builds and deploys the site with GitHub Actions. |
 | `.github/zola/Dockerfile` | The Zola release the site is built with: its official image, pinned by digest. |
 | `.github/dependabot.yml` | Proposes updates of the pinned actions and the Zola image each week, a week after their release. |
@@ -83,7 +79,6 @@ and built with [Zola](https://www.getzola.org/).
   The repository holds no reference. The checks
   read the reference only for what it loads: nothing may come from
   another host.
-
 - **Styles and scripts carry a hash of their content** in their address,
   so a browser never pairs a new page with an old copy of them.
 - **The scene is light to draw.** It draws only what is in view, at most
@@ -100,87 +95,109 @@ The page keeps these rules:
 
 ## Building and checking
 
-You need Zola, at the release named in
-[`.github/zola/Dockerfile`](.github/zola/Dockerfile),
-and Python 3.9 or later. The build reads crates.io,
-npm and GitHub, so it needs the network.
+You need Zola, at the release that
+[`.github/zola/Dockerfile`](.github/zola/Dockerfile) names, and Python 3.9 or
+later. The build reads crates.io, npm and
+GitHub, so it needs the network.
 
-    zola build
-    python3 build/links.py
-    python3 build/reference.py
-    python3 checks/pages/files.py
+```sh
+zola build
+python3 build/links.py
+python3 build/reference.py
+python3 checks/pages/files.py
+```
 
-The release is named in one place, that Dockerfile. To build with
-exactly the image the published site uses:
+`files.py` reads the built site in `public/`. It fails on broken HTML, a link or
+file that leads nowhere, a page without a language, a title or a description, a
+template value left unfilled, a page without a strict Content-Security-Policy,
+and anything that would be loaded from another host.
 
-    docker build --tag zola .github/zola
-    docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/site" --workdir /site zola build
+To build with the image that the published site uses:
 
-`files.py` reads `public/` only. It fails on an element left open, an id
-used twice, a link or a loaded file that does not exist, a page without a
-language, a title or a description, a template value left unfilled, a page
-without a strict Content-Security-Policy, and anything that would be loaded
-from another host.
+```sh
+docker build --tag zola .github/zola
+docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/site" --workdir /site zola build
+```
 
-After a change to how a page looks or behaves, try it in a browser too:
+To look at the site while you change it, run this, open
+`http://127.0.0.1:1111/`, and stop it with Ctrl+C.
 
-    node checks/pages/browser.mjs --shots shots public
+```sh
+zola serve --interface 127.0.0.1
+```
 
-It needs Node.js 22 or later and Chrome or Chromium. At several sizes it
-looks for errors, requests to other hosts, parts wider than the screen and
-anything that moves while the page loads. It also tries the page without
-scripts, with reduced motion, in forced colours and by keyboard, and measures
-contrast. Look at the pictures it leaves in `shots/`. `--firefox` tries
-Firefox as well and, on a Mac with Xcode's command line tools, `--webkit`
-tries Safari's engine. To see what a change does to the pictures, keep those
-of the build before it, and compare:
+To try the built site in a browser, with Node.js 22 or later and Chrome or
+Chromium:
 
-    node checks/pages/browser.mjs --shots shots/before public
-    node checks/pages/browser.mjs --shots shots/after --against shots/before public
+```sh
+node checks/pages/browser.mjs --shots shots public
+```
 
-After a change to a Markdown file, the Zola image or the workflow:
+At several sizes it looks for errors, requests to other hosts, parts wider than
+the screen and anything that moves while the page loads. It also tries the page
+without scripts, with reduced motion, in forced colours and by keyboard, and
+measures contrast. It leaves pictures in `shots/`. `--firefox` adds Firefox and,
+on a Mac with Xcode's command line tools, `--webkit` adds Safari's engine.
 
-    python3 checks/source/documents.py
-    python3 checks/source/pinned.py
+To see what a change does to the pictures, take them before the change:
 
-To look at the page while you change it:
+```sh
+node checks/pages/browser.mjs --shots shots/before public
+```
 
-    zola serve --interface 127.0.0.1
+Then make the change, build again, and compare:
 
-and open `http://127.0.0.1:1111/`. Stop it with Ctrl+C when you are done.
+```sh
+node checks/pages/browser.mjs --shots shots/after --against shots/before public
+```
+
+To check the Markdown files, and that the Zola image and the workflow's actions
+are pinned:
+
+```sh
+python3 checks/source/documents.py
+python3 checks/source/pinned.py
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says which of these to run after a change.
 
 ## Publishing
 
-`.github/workflows/pages.yml` builds the site with a pinned Zola release,
-serves the newest API reference, runs the checks, and deploys `public/`
-to GitHub Pages from Actions. It rebuilds on every push to `main`, every
-day, and on demand. The release workflows of Underneath and of Underneath
-for Node.js start it once a release is published, so the site shows each
-release, and its reference, within minutes. GitHub turns off scheduled
-workflows in a repository with no activity for 60 days; run the workflow
-by hand to turn the daily rebuild back on.
+`.github/workflows/pages.yml` builds the site with the pinned Zola, adds the
+API reference, runs the checks and deploys `public/` to GitHub Pages. It runs on
+every push to `main`, every day and on demand. The release workflows of
+Underneath and of Underneath for Node.js start it, so the site shows a release and
+its reference within minutes.
 
-Once the site is deployed, the last job of the workflow compares it with the
-build that it uploaded, by `checks/pages/live.py`. The host may serve the old
-files for some minutes, so the job tries for up to ten.
+The last job compares the published site with the build that it uploaded, and
+tries its certificate, redirects and 404, with `checks/pages/live.py`. GitHub Pages
+may serve the old files for some minutes, so the job tries for up to ten.
 
-To serve it at `https://underneath.dev/`:
+GitHub turns off scheduled workflows in a repository with no activity for 60
+days. Run the workflow by hand to turn the daily build back on.
+
+To set up the address in a new repository:
 
 1. In the repository's Pages settings, choose GitHub Actions as the source.
-2. Nothing to pin by hand: the workflow's actions are pinned by commit
-   hash, and Zola by the image digest in `.github/zola/Dockerfile`;
-   Dependabot proposes updates of both.
-3. Verify the domain for the GitHub organization.
-4. Point the domain at GitHub Pages: `A` records for `185.199.108.153`,
-   `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, `AAAA`
-   records for `2606:50c0:8000::153`, `2606:50c0:8001::153`,
-   `2606:50c0:8002::153` and `2606:50c0:8003::153`, and `www` as a
-   `CNAME` to `veiledproject.github.io`, never to the apex. Check these
-   against GitHub's documentation at the time.
-5. Set the custom domain in the Pages settings only once `www` resolves
-   as above: the certificate covers the names that resolve to GitHub
-   when the domain is set. Turn on HTTPS once GitHub has issued the
-   certificate. A `.dev` domain is reached over HTTPS only.
+2. Verify the domain for the GitHub organization. Point it at GitHub Pages as
+   GitHub's documentation sets out, with `www` as a `CNAME` to
+   `veiledproject.github.io`.
+3. Set the custom domain in the Pages settings only once `www` resolves: the
+   certificate covers the names that resolve to GitHub when the domain is set.
+   Turn on HTTPS once GitHub has issued the certificate.
+
+## Questions, security and changes
+
+- **A question about Underneath** can be asked as an issue in the repository of
+  [Underneath](https://github.com/veiledproject/underneath/issues) or of
+  [Underneath for Node.js](https://github.com/veiledproject/underneath-node/issues).
+  Nobody promises an answer.
+- **A security problem in Underneath:** report it privately, as the `SECURITY.md` of
+  [Underneath](https://github.com/veiledproject/underneath/blob/main/SECURITY.md) or of
+  [Underneath for Node.js](https://github.com/veiledproject/underneath-node/blob/main/SECURITY.md)
+  says.
+- **A change to this site:** see [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull
+  requests here are open to collaborators only.
 
 ## Trademarks
 
@@ -189,10 +206,6 @@ it shows. Tor is a trademark of The Tor Project; this site is not
 endorsed or sponsored by, or affiliated with, the Tor Project. The
 GitHub mark is a trademark of GitHub, Inc., drawn from its Octicons
 (MIT). Rust is a trademark of the Rust Foundation.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
