@@ -232,8 +232,8 @@ kbd { border-bottom: var(--hairline) solid var(--edge); }
 }
 .more-right { --right-ink: transparent; }
 .more-left { --left-ink: transparent; }
-/* The fade would cut the outline off. */
-:is(.more-left,.more-right):focus-visible { mask-image: none; }
+/* The fade would cut the outline off, its own or that of something in it. */
+:is(.more-left,.more-right):is(:focus-visible,:has(:focus-visible)) { mask-image: none; }
 
 .install code {
   flex: 0 1 auto; min-width: 0; max-width: 100%; overflow-x: auto; white-space: pre;
