@@ -249,7 +249,7 @@
         <dt>Private test networks</dt>
         <dd>With the <code class="i">private-network</code> feature.</dd>
         <dt>Linux, macOS and Windows</dt>
-        <dd>x86_64 and arm64, musl on Linux, and armv7, ppc64le and s390x under emulation, each tested in CI. {% if msrv %}Rust {{ msrv }} or later.{% else %}Stable Rust.{% endif %}</dd>
+        <dd>x86_64 and arm64, musl on Linux, and armv7, ppc64le and s390x under emulation, each tested in CI. The latest stable Rust{% if msrv %}, and back to {{ msrv }}{% endif %}.</dd>
       </dl>
     </div>
   </div>
@@ -326,7 +326,7 @@
 <section class="wrap block call reveal" id="docs">
   <div class="kicker">Documentation</div>
   <h2>Go under.</h2>
-  <p class="sub">Linux, macOS and Windows.{% if msrv %} Rust {{ msrv }} or later.{% endif %} MIT or Apache-2.0.</p>
+  <p class="sub">Linux, macOS and Windows.{% if msrv %} Latest stable Rust, and back to {{ msrv }}.{% endif %} MIT or Apache-2.0.</p>
   {% include "partials/install.html" %}
   <div class="links">
     <a class="btn cut primary" href="{{ docs }}/docs/GUIDE.md">Read the guide</a>
